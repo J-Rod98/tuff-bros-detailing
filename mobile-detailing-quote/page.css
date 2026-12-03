@@ -1,0 +1,26 @@
+.drive-header { border-bottom: 1px solid var(--line); }
+.drive-header .container { display: flex; align-items: center; justify-content: space-between; padding-block: 8px; }
+.drive-header img { display: block; object-fit: contain; }
+.drive-header a { color: var(--cream); font-weight: 600; }
+.drive-hero .container, .drive-grid { display: grid; align-items: center; gap: 26px; }
+.drive-hero { padding-block: clamp(32px, 6vw, 84px); }
+.drive-hero h1 { font-size: clamp(2.65rem, 6vw, 5.4rem); line-height: .99; max-width: 16ch; }
+.drive-hero p { margin: 18px 0 24px; color: var(--text); }
+.drive-photo { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-lg); }
+.drive-reviews { display: grid; gap: 14px; }
+.drive-reviews h3 { font-size: 1.6rem; }
+.drive-grid .price-card { align-self: stretch; }
+.drive-grid .price-note { margin: 12px 0 20px; }
+.area { max-width: 68ch; text-align: center; margin: 24px auto 0; }
+#quote { scroll-margin-top: 12px; }
+#quote input, #quote select { font-size: 1rem; min-width: 0; }
+#quote #service { color-scheme: dark; }
+#quote #service,
+#quote #service option {
+  color: var(--white);
+  background-color: #0e0e11;
+}
+
+@media (min-width: 760px) {
+  .drive-hero .container, .drive-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
