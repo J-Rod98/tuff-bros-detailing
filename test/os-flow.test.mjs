@@ -36,3 +36,19 @@ test('live appointment lookup uses existing encrypted credentials, hash-only sco
  const result=await readLiveAppointment(tokenHash,{fetcher:async(url,opts)=>{assert.equal(new URL(url).pathname,'/api/website/appointment-view');assert.deepEqual(JSON.parse(opts.body),{tokenHash});assert.equal(opts.headers['OAI-Sites-Authorization'],'Bearer '+serviceToken);assert.equal(opts.headers['X-Website-Signature'],crypto.createHmac('sha256',key).update(['POST','/api/website/appointment-view',opts.headers['X-Website-Timestamp'],opts.body].join('\n')).digest('hex'));assert.equal(opts.redirect,'error');return Response.json(snapshot);}});assert.deepEqual(result,snapshot);
  assert.deepEqual(await readLiveAppointment(tokenHash,{fetcher:async()=>new Response('',{status:410})}),{revoked:true});assert.equal(await readLiveAppointment(tokenHash,{fetcher:async()=>new Response('',{status:503})}),null);assert.equal(await readLiveAppointment(tokenHash,{fetcher:async()=>{throw Error('offline');}}),null);
 });
+
+test('driveway quote preserves ZIP and campaign through the existing OS queue', async () => {
+  const path = '/mobile-detailing-quote/';
+  const quote = { ...lead, id: crypto.randomUUID(), city: '', zip: '72201',
+    path, landing_page: path, utm_source: 'instagram', utm_campaign: 'busy-owners' };
+  assert.equal((await publicAPI(post({ ...quote, zip: '7220x' }))).status, 400);
+  assert.equal((await publicAPI(post(quote))).status, 200);
+  assert.equal((await publicAPI(post(quote))).status, 200);
+  const { events } = await (await ownerAPI(owner(''))).json();
+  const saved = events.filter(event => event.id === quote.id);
+  assert.equal(saved.length, 1);
+  assert.equal(saved[0].address, 'ZIP 72201');
+  assert.equal(saved[0].landingPath, path);
+  assert.equal(saved[0].source, 'instagram');
+  assert.equal(saved[0].campaign, 'busy-owners');
+});

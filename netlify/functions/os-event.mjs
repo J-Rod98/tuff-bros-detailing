@@ -17,7 +17,12 @@ export default async request=>{
  const event={id:clean(v.id,36)||crypto.randomUUID(),kind,at:new Date().toISOString(),...attribution(v)};
  if(!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(event.id))return json({error:'Invalid request ID.'},400);
  if(['quote','chat'].includes(kind)){Object.assign(event,{name:clean(v.name,100),phone:clean(v.phone,30),email:clean(v.email,200),city:clean(v.city,100),address:clean(v.serviceAddress||v.address,300),message:clean(v.message,1800),condition:clean(v.condition,100),petHair:clean(v.petHair,100),odor:clean(v.odor,100),ceramic:clean(v.ceramic,100),vehicle:clean(v.vehicle,150),service:clean(v.service,200),notes:[clean(v.message,1800),...['condition','petHair','odor','ceramic','ceramic_package'].map(k=>v[k]?k+': '+clean(v[k],100):'')].filter(Boolean).join('\n')});if(!event.name||!/^[-+0-9().\s]{7,30}$/.test(event.phone)||event.phone.replace(/\D/g,'').length<10||event.phone.replace(/\D/g,'').length>15||/^0/.test(event.phone.replace(/\D/g,''))||(event.email&&!/^(?!\.)(?!.*\.\.)([A-Z0-9_'+\-\.]*)[A-Z0-9_+-]@([A-Z0-9][A-Z0-9\-]*\.)+[A-Z]{2,}$/i.test(event.email)))return json({error:'Enter your name and valid phone/email details.'},400);}
- if(kind==='quote'&&(!event.city||!event.vehicle||!event.service))return json({error:'Enter your city, vehicle and requested service.'},400);
+ const zip = clean(v.zip, 10);
+ if (kind === 'quote' && zip) {
+   if (!/^[0-9]{5}$/.test(zip)) return json({error:'Enter a five-digit ZIP code.'},400);
+   event.address = [event.address, 'ZIP ' + zip].filter(Boolean).join(', ');
+ }
+ if(kind==='quote'&&((!event.city && !zip)||!event.vehicle||!event.service))return json({error:'Enter your city, vehicle and requested service.'},400);
  if(kind==='chat'){event.body=clean(v.body,4000);event.conversationId=chat.id;event.receptionist={speaker:'customer',channel:'website',needsHuman:false,summary:'',reason:''};if(!event.body)return json({error:'Enter a message.'},400);await bookingStore('os-conversations').setJSON(chat.id,{name:event.name,phone:event.phone,createdAt:event.at},{onlyIfNew:true});}
  try{await enqueue(event);}catch(error){return json({error:error.status===409?error.message:'Your request could not be saved. Please retry.'},error.status||503);}
  let receptionist=null;
