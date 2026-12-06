@@ -80,7 +80,7 @@
     <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">/</span><span aria-current="page">Book Online</span></nav>
     <p class="section-eyebrow left">Book Online</p>
     <h1>Build Your Detail</h1>
-    <p class="lead">Pick your vehicle and service, watch your price as you go, then request a day. We confirm by text and come to you.</p>
+    <p class="lead">Pick your vehicle and service, watch your price as you go, then request a day. We confirm using your contact preferences and come to you.</p>
     <ul class="byd-promises">
       <li>Price up front</li>
       <li>No payment to request</li>
@@ -150,7 +150,7 @@
           <div class="byd-days" id="bydDays" role="radiogroup" aria-labelledby="bydDayLabel"></div>
           <h3 class="byd-sub" id="bydWindowLabel">Time of day</h3>
           <div class="byd-chips" id="bydWindows" role="radiogroup" aria-labelledby="bydWindowLabel"></div>
-          <p class="byd-help">This is a request. We text you to confirm the exact time.</p>
+          <p class="byd-help">This is a request. We contact you to confirm the exact time.</p>
         </fieldset>
 
         <fieldset class="byd-step" data-step="5" hidden>
@@ -185,12 +185,17 @@
             <ul id="bydReview"></ul>
           </div>
           <div class="byd-included" id="bydIncluded"></div>
-          <div class="byd-policy" id="bydPolicy">
+          <fieldset class="sms-consent" style="border:1px solid currentColor;padding:12px;margin:16px 0;min-width:0"><legend>Text message preferences (optional)</legend>
+<label style="display:flex;align-items:flex-start;gap:10px;margin:10px 0;font-size:.9rem"><input type="checkbox" name="sms_service" value="yes" style="width:20px;height:20px;flex:none;margin:0"> <span>I agree to receive texts from Tuff Bros Mobile Detailing about my requested quote, appointment confirmations, reminders, service updates and payment reminders.</span></label>
+<label style="display:flex;align-items:flex-start;gap:10px;margin:10px 0;font-size:.9rem"><input type="checkbox" name="sms_followup" value="yes" style="width:20px;height:20px;flex:none;margin:0"> <span>I agree to receive up to three automated follow-up texts from Tuff Bros Mobile Detailing about my requested quote.</span></label>
+<label style="display:flex;align-items:flex-start;gap:10px;margin:10px 0;font-size:.9rem"><input type="checkbox" name="sms_review" value="yes" style="width:20px;height:20px;flex:none;margin:0"> <span>I agree to receive one text from Tuff Bros Mobile Detailing requesting an honest review after my service is completed and paid.</span></label>
+<p style="font-size:.85rem">Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for assistance. Consent is not required to purchase services. See our <a href="/privacy/">Privacy Policy</a> and <a href="/terms/">Terms &amp; Conditions</a>.</p></fieldset>
+<div class="byd-policy" id="bydPolicy">
             <h3>Before you book</h3>
             <ul id="bydPolicyList"></ul>
             <label class="byd-agree"><input type="checkbox" id="bydAgree" name="agree" required><span>I&rsquo;ve read this and agree to the deposit and cancellation policy and the <a href="/terms/">service terms</a>.</span></label>
           </div>
-          <p class="byd-help">No payment now. We text you to confirm your time and final price.</p>
+          <p class="byd-help">No payment now. We contact you to confirm your time and final price.</p>
         </fieldset>
 
         <p class="form-error byd-error" id="bydError" role="alert" hidden></p>
@@ -223,7 +228,7 @@
       <h3>What happens next</h3>
       <ol class="byd-next-steps">
         <li><strong>Text us 2 to 4 photos</strong> of the inside and outside. This locks in your price.</li>
-        <li><strong>We text you</strong> to confirm your time and price, with a link for the $25 deposit to hold it.</li>
+        <li><strong>We contact you</strong> to confirm your time and price, with a link for the $25 deposit to hold it.</li>
         <li><strong>We come to you</strong> with our own equipment and water. The rest is due after the service is complete.</li>
       </ol>
       <a class="btn btn-primary btn-lg" id="bydSms" href="sms:+15015004306">Text My Photos</a>
@@ -308,6 +313,6 @@
     </div>
 <script src="/os-client.js?v=4" defer></script>
 <script src="/script.js?v=13"></script>
-<script type="module" src="/book/book.js?v=3"></script>
+<script type="module" src="/book/book.js?v=4"></script>
 </body>
 </html>
