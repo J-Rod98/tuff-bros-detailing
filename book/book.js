@@ -266,6 +266,7 @@ async function submit() {
   const id = requestId();
   const body = Object.assign({ id, path: location.pathname, _gotcha: form.elements._gotcha.value },
     buildRequest(state), window.TuffAttribution ? window.TuffAttribution.read() : {});
+  for (const key of ['service','followup','review']) body['sms_'+key] = form.elements['sms_'+key].checked ? 'yes' : 'no';
   let response = null;
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
