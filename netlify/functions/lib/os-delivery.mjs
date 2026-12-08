@@ -72,3 +72,37 @@ export async function readLiveAppointment(tokenHash,{fetcher=fetch}={}){
   const value=await r.json();return value?.appointment&&typeof value.updatedAt==='string'&&typeof value.expiresAt==='string'?value:null;
  }catch{return null;}
 }
+
+/** Forward only Twilio callback routes, preserving the exact raw form and query.
+ * The OS verifies Twilio's signature against its external callback URL. */
+export async function relayTwilio(request,{fetcher=fetch,readSettings=settings}={}){
+ const reply=(status)=>new Response(null,{status,headers:{'Cache-Control':'no-store'}});
+ const url=new URL(request.url),match=/^\/\.netlify\/functions\/twilio-messaging\/(health|inbound|status)$/.exec(url.pathname);
+ if(!match)return reply(404);
+ const kind=match[1],health=kind==='health';
+ if(request.method!==(health?'GET':'POST'))return reply(405);
+ if(health&&url.search)return reply(400);
+ if(!health&&(request.headers.get('Content-Type')||'').split(';')[0]!=='application/x-www-form-urlencoded')return reply(415);
+ const signature=request.headers.get('X-Twilio-Signature')||'';
+ if(!health&&!/^[A-Za-z0-9+/]{27}=$/.test(signature))return reply(403);
+ try{
+  const c=await readSettings();if(!c?.serviceToken)return reply(503);
+  let body;
+  if(!health){
+   if(Number(request.headers.get('Content-Length')||0)>32000)return reply(413);
+   const reader=request.body?.getReader();if(!reader)return reply(400);
+   const chunks=[];let total=0;
+   for(;;){const {done,value}=await reader.read();if(done)break;total+=value.byteLength;if(total>32000){await reader.cancel();return reply(413);}chunks.push(value);}
+   body=Buffer.concat(chunks,total);
+  }
+  const upstream=await fetcher(OS+'/api/twilio-messaging/'+kind+url.search,{method:request.method,headers:{
+   'OAI-Sites-Authorization':'Bearer '+c.serviceToken,
+   ...(!health?{'Content-Type':'application/x-www-form-urlencoded','X-Twilio-Signature':signature}:{})
+  },body,redirect:'error',signal:AbortSignal.timeout(8000)});
+  if(health)return reply(upstream.status===204?204:503);
+  if(!upstream.ok)return reply(upstream.status===403?403:upstream.status===400?400:503);
+  if(upstream.status===204)return reply(204);
+  if(kind==='inbound'&&/^text\/xml|^application\/xml/.test(upstream.headers.get('Content-Type')||''))return new Response(await upstream.text(),{status:200,headers:{'Content-Type':'text/xml; charset=utf-8','Cache-Control':'no-store'}});
+  return reply(503);
+ }catch{return reply(503);}
+}
