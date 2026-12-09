@@ -21,11 +21,28 @@ export async function enqueue(event){
 }
 export function clean(value,max=200){return String(value||'').trim().slice(0,max);}
 export function safePath(value){const path=clean(value).split('?')[0];return /^\/[a-zA-Z0-9_./-]*$/.test(path)?path:'/';}
-export function attribution(data){
- const known=(value,max)=>{const v=clean(value,max);return /^(not_set|\(not set\)|unknown|direct_or_unknown)$/i.test(v)?'':v;};
- const tag=(value,max)=>known(value,max);
- const clicks=Object.fromEntries(['gclid','gbraid','wbraid'].map(k=>[k,known(data[k],250).replace(/[^a-zA-Z0-9_.-]/g,'')]));
- const original=Object.fromEntries(['utm_source','utm_medium','utm_campaign','utm_term','utm_content','gclid','gbraid','wbraid','fbclid','referrer_host','landing_page'].map(k=>[k,known(data[k],500)]));
- return {attribution:original,source:tag(data.utm_source,80)|| (Object.values(clicks).some(Boolean)?'google':'unknown'),medium:tag(data.utm_medium,80)||(Object.values(clicks).some(Boolean)?'cpc':''),campaign:tag(data.utm_campaign,100),utmTerm:clean(data.utm_term,250),utmContent:clean(data.utm_content,250),referrerHost:clean(data.referrer_host,250).replace(/[^a-zA-Z0-9.-]/g,''),...clicks,landingPath:safePath(data.landing_page),path:safePath(data.path||data.landing_page)};
+const originalKeys = ['utm_source','utm_medium','utm_campaign','utm_term','utm_content','gclid','gbraid','wbraid','fbclid','referrer_host','landing_page'];
+const extraKeys = ['utm_id','campaign_id','adgroup_id','adset_id','ad_id'];
+const knownTag = (value, max) => {
+ const tag = typeof value === 'string' ? clean(value,max) : '';
+ return /^(not_set|\(not set\)|unknown|direct_or_unknown|\(direct\)|direct)$/i.test(tag)||/[{}]/.test(tag)?'':tag;
+};
+export function attribution(data) {
+ const clicks = Object.fromEntries(['gclid','gbraid','wbraid'].map(key=>[key,knownTag(data[key],250).replace(/[^a-zA-Z0-9_.-]/g,'')]));
+ const googleClick = Object.values(clicks).some(Boolean);
+ const original = Object.fromEntries(originalKeys.map(key=>[key,knownTag(data[key],250)]));
+ for (const key of extraKeys) {
+  const tag = knownTag(data[key],250);
+  if (tag) original[key] = tag;
+ }
+ return {
+  attribution:original,
+  source:knownTag(data.utm_source,80)||(googleClick?'google':'unknown'),
+  medium:knownTag(data.utm_medium,80)||(googleClick?'cpc':''),
+  campaign:knownTag(data.utm_campaign,100),
+  utmTerm:clean(data.utm_term,250),utmContent:clean(data.utm_content,250),
+  referrerHost:clean(data.referrer_host,250).replace(/[^a-zA-Z0-9.-]/g,''),
+  ...clicks,landingPath:safePath(data.landing_page),path:safePath(data.path||data.landing_page)
+ };
 }
 export function session(request){const raw=(request.headers.get('cookie')||'').match(/(?:^|;\s*)tuff_os_chat=([a-f0-9]{64})(?:;|$)/)?.[1];const token=raw||crypto.randomBytes(32).toString('hex');return {id:crypto.createHash('sha256').update(token).digest('hex'),cookie:raw?null:'tuff_os_chat='+token+'; Path=/.netlify/functions/os-event; Secure; HttpOnly; SameSite=Strict; Max-Age=2592000'};}

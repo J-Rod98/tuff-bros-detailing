@@ -32,3 +32,14 @@ Safe rollback: retain the durable queue and encrypted configuration. Revert brow
 
 
 Conditional-write compatibility: the installed `@netlify/blobs` 10.1.0 `setJSON` implementation does not forward its write conditions. Integration receipts use explicit JSON serialization through `set`, verified against the actual SDK. Do not replace this with `setJSON` until its request headers have been tested. `/api/website/repair-delivery-receipt` is authenticated by the same machine service/HMAC boundary and restores only the canonical event already present in D1. It cannot change OS inquiry/customer data.
+
+
+## Meta Ads Manager URL parameters
+
+In the ad's Tracking section, use this value in **URL parameters**.
+
+```text
+utm_source={{site_source_name}}&utm_medium=paid_social&utm_campaign={{campaign.name}}&campaign_id={{campaign.id}}&adset_id={{adset.id}}&ad_id={{ad.id}}
+```
+
+The OS uses the campaign ID to match spend to inquiries, jobs, and payments. If a customer is arranging a second visit for the same vehicle and service, the homepage and Build Your Detail forms offer a **separate visit** checkbox. The OS update must be in place before the website starts sending that choice.

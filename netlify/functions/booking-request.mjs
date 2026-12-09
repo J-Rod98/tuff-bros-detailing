@@ -114,8 +114,7 @@ function normalizePayload(input) {
     photos,
     terms: { acceptedAt: new Date().toISOString(), signature, version: termsInput.version },
     attribution: input.attribution && typeof input.attribution === 'object'
-      ? Object.fromEntries(['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'gbraid', 'wbraid', 'fbclid', 'landing_page', 'referrer_host']
-        .map((key) => [key, clean(input.attribution[key], 250)]).filter(([, value]) => value))
+      ? Object.fromEntries(Object.entries(osAttribution(input.attribution).attribution).filter(([, value]) => value))
       : {}
   };
 }
