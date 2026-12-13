@@ -1,26 +1,4 @@
 document.addEventListener('DOMContentLoaded', function () {
-  // ---- Meta Pixel: anonymous page and completed-quote measurement ----
-  // Do not send quote-form fields or other personally identifiable information.
-  (function (f, b, e, v, n, t, s) {
-    if (f.fbq) return;
-    n = f.fbq = function () {
-      n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
-    };
-    if (!f._fbq) f._fbq = n;
-    n.push = n;
-    n.loaded = true;
-    n.version = '2.0';
-    n.queue = [];
-    t = b.createElement(e);
-    t.async = true;
-    t.src = v;
-    s = b.getElementsByTagName(e)[0];
-    s.parentNode.insertBefore(t, s);
-  })(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
-
-  window.fbq('init', '1360494595482934');
-  window.fbq('track', 'PageView');
-
   var yearEl = document.getElementById('year');
   if (yearEl) yearEl.textContent = new Date().getFullYear();
 
@@ -126,20 +104,25 @@ document.addEventListener('DOMContentLoaded', function () {
   var submitBtn = document.getElementById('submitBtn');
 
   var query = new URLSearchParams(window.location.search);
-  var attribution = window.TuffAttribution ? window.TuffAttribution.read() : {};
+  var attribution = {};
 
   function setHiddenField(id, value) {
     var field = document.getElementById(id);
     if (field) field.value = value || 'not_set';
   }
 
-  setHiddenField('landingPage', attribution.landing_page);
-  setHiddenField('referrerHost', attribution.referrer_host);
-  setHiddenField('utmSource', attribution.utm_source);
-  setHiddenField('utmMedium', attribution.utm_medium);
-  setHiddenField('utmCampaign', attribution.utm_campaign);
-  setHiddenField('utmContent', attribution.utm_content);
-  ['gclid','gbraid','wbraid','utm_term'].forEach(function(key) { setHiddenField(key, attribution[key]); });
+  function syncAttributionFields() {
+    attribution = window.TuffAttribution ? window.TuffAttribution.read() : {};
+      setHiddenField('landingPage', attribution.landing_page);
+    setHiddenField('referrerHost', attribution.referrer_host);
+    setHiddenField('utmSource', attribution.utm_source);
+    setHiddenField('utmMedium', attribution.utm_medium);
+    setHiddenField('utmCampaign', attribution.utm_campaign);
+    setHiddenField('utmContent', attribution.utm_content);
+    ['gclid','gbraid','wbraid','utm_term'].forEach(function(key) { setHiddenField(key, attribution[key]); });
+  }
+  syncAttributionFields();
+  document.addEventListener('tuff-privacy-change', syncAttributionFields);
 
   if (!form) return;
 
@@ -273,6 +256,7 @@ document.addEventListener('DOMContentLoaded', function () {
     submitBtn.disabled = true;
     submitBtn.textContent = 'Sending…';
 
+    syncAttributionFields();
     (window.TuffOS ? window.TuffOS.submitQuote(form) : Promise.reject(new Error('Please reload and try again.')))
       .then(function (response) {
         if (response.ok) {
