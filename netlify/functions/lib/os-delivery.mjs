@@ -106,3 +106,16 @@ export async function relayTwilio(request,{fetcher=fetch,readSettings=settings}=
   return reply(503);
  }catch{return reply(503);}
 }
+
+// A scheduled, signed read of the tracking line. No customer payload is sent by the website.
+export async function syncGoogleProfileCallLog({fetcher=fetch,readSettings=settings,now=Date.now}={}){
+ const c=await readSettings();
+ if(!c?.serviceToken||!c.hmacKey)throw Error('Google profile call sync is not configured.');
+ const path='/api/website/profile-call-sync',body='{}',timestamp=String(now());
+ const signature=crypto.createHmac('sha256',c.hmacKey).update(['POST',path,timestamp,body].join('\n')).digest('hex');
+ const result=await fetcher(OS+path,{method:'POST',headers:{'Content-Type':'application/json','OAI-Sites-Authorization':'Bearer '+c.serviceToken,'X-Website-Timestamp':timestamp,'X-Website-Signature':signature},body,redirect:'error',signal:AbortSignal.timeout(12000)});
+ if(!result.ok)throw Error('Google profile call sync returned '+result.status+'.');
+ const status=await result.json();
+ if(!status?.checkedAt||!Number.isSafeInteger(status.added))throw Error('Google profile call sync returned no receipt.');
+ return {checkedAt:status.checkedAt,added:status.added};
+}
