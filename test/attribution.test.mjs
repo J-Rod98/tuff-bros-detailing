@@ -5,3 +5,18 @@ function arrive(search,storage=new Map(),blocked=false,path='/'){const sessionSt
 test('paid click attribution persists through untagged navigation without leaking query strings',()=>{const store=new Map();arrive('?utm_source=google&utm_medium=cpc&utm_campaign=123&gclid=click_1',store,false,'/ceramic/');const saved=arrive('',store,false,'/');assert.equal(saved.gclid,'click_1');const bridged=attribution(saved);assert.equal(bridged.medium,'cpc');assert.equal(bridged.campaign,'123');assert.equal(bridged.landingPath,'/ceramic/');});
 test('a new tagged touch replaces the previous touch without mixing campaign or click ID',()=>{const store=new Map();arrive('?gclid=paid_click&utm_campaign=123',store);const saved=arrive('?utm_source=facebook&utm_medium=social',store);assert.equal(saved.gclid,undefined);assert.equal(saved.utm_campaign,undefined);assert.equal(saved.utm_source,'facebook');});
 test('blocked storage still captures current arrival and placeholders stay unknown',()=>{assert.equal(arrive('?wbraid=click_2',new Map(),true).wbraid,'click_2');assert.equal(attribution({utm_source:'not_set',utm_campaign:'not_set'}).source,'unknown');assert.equal(attribution({gclid:'click_1'}).medium,'cpc');assert.equal(attribution({gclid:'<script>'}).gclid,'script');});
+
+test('campaign and ad identifiers travel together and unexpanded macros stay absent',()=>{
+ const store=new Map();
+ arrive('?utm_source=fb&utm_medium=paid_social&utm_campaign=Fall+detail&campaign_id=234&adset_id=345&ad_id=456&fbclid=click_7',store);
+ const bridged=attribution(arrive('',store,false,'/book/'));
+ assert.equal(bridged.source,'fb');
+ assert.equal(bridged.medium,'paid_social');
+ assert.equal(bridged.attribution.campaign_id,'234');
+ assert.equal(bridged.attribution.adset_id,'345');
+ assert.equal(bridged.attribution.ad_id,'456');
+ assert.equal(bridged.attribution.fbclid,'click_7');
+ const bad=attribution({utm_source:'{{site_source_name}}',campaign_id:'{campaignid}'});
+ assert.equal(bad.source,'unknown');
+ assert.equal(bad.attribution.campaign_id,undefined);
+});

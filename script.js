@@ -1,11 +1,4 @@
 document.addEventListener('DOMContentLoaded', function () {
-  function storageGet(key) {
-    try { return window.sessionStorage.getItem(key); } catch (_) { return null; }
-  }
-  function storageSet(key, value) {
-    try { window.sessionStorage.setItem(key, value); } catch (_) { /* Attribution is optional. */ }
-  }
-
   // ---- Meta Pixel: anonymous page and completed-quote measurement ----
   // Do not send quote-form fields or other personally identifiable information.
   (function (f, b, e, v, n, t, s) {
@@ -108,26 +101,6 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
 
-  // ---- Preserve paid-traffic attribution when a visitor chooses the booking flow ----
-  (function decorateBookingLinks() {
-    var keys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'fbclid'];
-    var current = new URLSearchParams(window.location.search);
-    var attribution = new URLSearchParams();
-    keys.forEach(function (key) {
-      var value = current.get(key) || storageGet('tuffbros_' + key);
-      if (value) {
-        attribution.set(key, value);
-        storageSet('tuffbros_' + key, value);
-      }
-    });
-    if (!attribution.toString()) return;
-    document.querySelectorAll('[data-booking-link]').forEach(function (link) {
-      var url = new URL(link.getAttribute('href'), window.location.origin);
-      attribution.forEach(function (value, key) { url.searchParams.set(key, value); });
-      link.setAttribute('href', url.pathname + '?' + url.searchParams.toString() + url.hash);
-    });
-  })();
-
   // ---- Subtle scroll reveal (degrades gracefully; respects reduced motion) ----
   var reveals = document.querySelectorAll('.reveal');
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -146,14 +119,12 @@ document.addEventListener('DOMContentLoaded', function () {
     reveals.forEach(function (el) { el.classList.add('is-visible'); });
   }
 
-  // ---- Quote form (Formspree AJAX submit) ----
+  // ---- Quote form ----
   var form = document.getElementById('quoteForm');
   var confirmation = document.getElementById('formConfirmation');
   var errorEl = document.getElementById('formError');
   var submitBtn = document.getElementById('submitBtn');
 
-  // ---- Preserve campaign attribution with the lead, not in Analytics ----
-  // One shared attribution record follows the visitor across site pages.
   var query = new URLSearchParams(window.location.search);
   var attribution = window.TuffAttribution ? window.TuffAttribution.read() : {};
 
@@ -163,21 +134,13 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   setHiddenField('landingPage', attribution.landing_page);
+  setHiddenField('referrerHost', attribution.referrer_host);
   setHiddenField('utmSource', attribution.utm_source);
   setHiddenField('utmMedium', attribution.utm_medium);
   setHiddenField('utmCampaign', attribution.utm_campaign);
   setHiddenField('utmContent', attribution.utm_content);
   ['gclid','gbraid','wbraid','utm_term'].forEach(function(key) { setHiddenField(key, attribution[key]); });
 
-  var referrerHost = 'direct_or_unknown';
-  try {
-    if (document.referrer) referrerHost = new URL(document.referrer).hostname;
-  } catch (e) {
-    // Keep the neutral fallback if the browser provides a non-standard referrer.
-  }
-
-  // Service and location pages still store attribution for a later visit to
-  // the home-page quote form, but they do not have fields to populate.
   if (!form) return;
 
   // Measure actual form exposure and the first edit, once per page load.
@@ -211,7 +174,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }, true);
 
   // If the booking flow determined that this vehicle needs a custom quote, carry
-  // the non-sensitive context into the existing Formspree workflow. Photos are
+  // the non-sensitive context into the existing quote form. Photos are
   // intentionally not copied to browser storage.
   (function restoreBookingQuoteContext() {
     var raw;
@@ -290,7 +253,6 @@ document.addEventListener('DOMContentLoaded', function () {
   }
   if (serviceField) serviceField.addEventListener('change', updateQuoteQuestions);
   updateQuoteQuestions();
-  setHiddenField('referrerHost', referrerHost);
 
   var quoteSubmitting = false;
   var quoteAccepted = false;

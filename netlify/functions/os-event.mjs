@@ -24,7 +24,10 @@ export default async request=>{
    event.address = [event.address, 'ZIP ' + zip].filter(Boolean).join(', ');
  }
  if(kind==='quote'&&((!event.city && !zip)||!event.vehicle||!event.service))return json({error:'Enter your city, vehicle and requested service.'},400);
- if(kind==='quote') event.notes = consentEvidence(v)+'\n'+event.notes;
+ if(kind==='quote'){
+  event.notes = consentEvidence(v)+'\n'+event.notes;
+  if(v.newOpportunity==='yes')event.newOpportunity=true;
+ }
  if(kind==='chat'){event.body=clean(v.body,4000);event.conversationId=chat.id;event.receptionist={speaker:'customer',channel:'website',needsHuman:false,summary:'',reason:''};if(!event.body)return json({error:'Enter a message.'},400);await bookingStore('os-conversations').setJSON(chat.id,{name:event.name,phone:event.phone,createdAt:event.at},{onlyIfNew:true});}
  try{await enqueue(event);}catch(error){return json({error:error.status===409?error.message:'Your request could not be saved. Please retry.'},error.status||503);}
  let receptionist=null;
