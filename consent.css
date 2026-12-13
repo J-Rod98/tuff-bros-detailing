@@ -8,3 +8,6 @@
 #tuff-consent button:disabled { opacity:.65; cursor:not-allowed; }
 #tuff-consent :focus-visible,.tuff-privacy-settings:focus-visible { outline:3px solid #2674ae; outline-offset:2px; }
 .tuff-privacy-settings { margin:12px; min-height:44px; padding:6px 10px; background:#fff; border:1px solid #365574; color:#173e68; border-radius:6px; text-decoration:underline; cursor:pointer; font:1rem/1.3 system-ui,sans-serif; }
+@media (max-width: 600px) {
+  #tuff-consent { top:max(12px,env(safe-area-inset-top)); bottom:auto; }
+}
