@@ -2,6 +2,7 @@
   'use strict';
   var keys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_id', 'utm_term', 'utm_content',
     'campaign_id', 'adgroup_id', 'adset_id', 'ad_id', 'gclid', 'gbraid', 'wbraid', 'fbclid'];
+  function capture() {
   var query = new URLSearchParams(location.search), saved = {}, arrival = {}, value = {};
   function known(v) {
     return typeof v === 'string' && v.trim() && !/^(not_set|\(not set\)|unknown|direct_or_unknown|\(direct\)|direct)$/i.test(v.trim()) && !/[{}]/.test(v);
@@ -35,5 +36,15 @@
       link.href = url.href;
     });
   }
-  window.TuffAttribution = { read: function () { return Object.assign({}, value); } };
+  return value;
+  }
+  var value = null;
+  window.TuffAttribution = { read: function () {
+    if (!window.TuffConsent?.allows()) { value = null; return {}; }
+    if (!value) value = capture();
+    return Object.assign({}, value);
+  } };
+  // Preserve a consented campaign even when navigating without submitting a form.
+  if (window.TuffConsent?.allows()) window.TuffAttribution.read();
+  document.addEventListener('tuff-privacy-change', function () { window.TuffAttribution.read(); });
 })();

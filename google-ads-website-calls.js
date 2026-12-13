@@ -6,6 +6,9 @@
   const businessNumber = "(501) 500-4306";
   const directHref = "tel:+15015004306";
   const sessionKey = "tuff-bros:google-ad-visit";
+  let initialized = false;
+  function start() {
+  if (initialized || !window.TuffConsent?.allows()) return;
   if (typeof window.gtag !== "function") return;
   const callLinks = [...document.querySelectorAll('a[href="tel:+15015004306"]')];
   if (!callLinks.length) return;
@@ -22,7 +25,9 @@
   }
   if (!eligible) return;
 
+  initialized = true;
   const applyForwardingNumber = (formatted, mobile) => {
+    if (!window.TuffConsent?.allows()) return;
     const display = typeof formatted === "string" ? formatted.trim() : "";
     const candidate = typeof mobile === "string" ? mobile.trim() : "";
     if (!/^\+?[0-9(). -]{10,22}$/.test(display) || !/^\+?\d{10,15}$/.test(candidate)) return;
@@ -49,4 +54,7 @@
     phone_conversion_number: businessNumber,
     phone_conversion_callback: applyForwardingNumber,
   });
+  }
+  start();
+  document.addEventListener("tuff-privacy-change",start);
 })();

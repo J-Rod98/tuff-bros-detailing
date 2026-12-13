@@ -1,0 +1,10 @@
+#tuff-consent { position:fixed; z-index:10000; left:max(12px,env(safe-area-inset-left)); bottom:max(12px,env(safe-area-inset-bottom)); width:min(470px,calc(100vw - 24px)); max-height:calc(100dvh - 32px); overflow:auto; box-sizing:border-box; padding:18px; border:1px solid #c2cad5; border-radius:12px; background:#fff; color:#13253a; box-shadow:0 6px 22px #0004; font:1rem/1.45 system-ui,sans-serif; }
+#tuff-consent[hidden] { display:none !important; }
+#tuff-consent h2 { font:700 1.13rem/1.3 system-ui,sans-serif; margin:0 0 8px; color:inherit; }
+#tuff-consent p { margin:0 0 12px; }
+#tuff-consent a { color:#173e68; text-decoration:underline; }
+#tuff-consent div { display:flex; gap:8px; flex-wrap:wrap; }
+#tuff-consent button { flex:1 1 auto; min-height:44px; padding:8px 12px; border:1px solid #203b5c; border-radius:6px; background:#f5f7fa; color:#13253a; font:600 1rem/1.3 system-ui,sans-serif; cursor:pointer; }
+#tuff-consent button:disabled { opacity:.65; cursor:not-allowed; }
+#tuff-consent :focus-visible,.tuff-privacy-settings:focus-visible { outline:3px solid #2674ae; outline-offset:2px; }
+.tuff-privacy-settings { margin:12px; min-height:44px; padding:6px 10px; background:#fff; border:1px solid #365574; color:#173e68; border-radius:6px; text-decoration:underline; cursor:pointer; font:1rem/1.3 system-ui,sans-serif; }
