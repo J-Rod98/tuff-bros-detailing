@@ -62,3 +62,15 @@ test('driveway quote preserves ZIP and campaign through the existing OS queue', 
   assert.equal(saved[0].source, 'instagram');
   assert.equal(saved[0].campaign, 'busy-owners');
 });
+
+test('quote answers survive the queue without campaign tracking or SMS consent', async () => {
+  const quote = { ...lead, id: crypto.randomUUID(), utm_source: '', reportedSource: 'Referral' };
+  assert.equal((await publicAPI(post(quote))).status, 200);
+  assert.equal((await publicAPI(post(quote))).status, 200);
+  const { events } = await (await ownerAPI(owner(''))).json();
+  const saved = events.find(event => event.id === quote.id);
+  assert.equal(saved.source, 'unknown');
+  assert.equal(saved.reportedSource, 'Referral');
+  assert.match(saved.notes, /service=no; followup=no; review=no/);
+  await ownerAPI(owner('/ack', 'POST', { ids: [quote.id] }));
+});

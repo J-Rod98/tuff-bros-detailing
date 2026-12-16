@@ -3,6 +3,8 @@ import crypto from 'node:crypto';
 import {respond,readConfig,openingMessage} from './lib/receptionist.mjs';
 import {json,bookingStore,sameOrigin,takeRateLimit} from './lib/booking-security.mjs';
 import {enabled,enqueue,clean,attribution,session} from './lib/os-bridge.mjs';
+const reportedSources = new Set(['Google Search or Maps', 'Google Ads', 'Meta Ads', 'Facebook or Instagram', 'Referral', 'Other', 'Unknown']);
+
 export default async request=>{
  if(!enabled())return json({enabled:false},503);
  const chat=session(request),headers=chat.cookie?{'Set-Cookie':chat.cookie}:{};
@@ -25,6 +27,8 @@ export default async request=>{
  }
  if(kind==='quote'&&((!event.city && !zip)||!event.vehicle||!event.service))return json({error:'Enter your city, vehicle and requested service.'},400);
  if(kind==='quote'){
+  const reportedSource = clean(v.reportedSource, 100);
+  if (reportedSources.has(reportedSource)) event.reportedSource = reportedSource;
   event.notes = consentEvidence(v)+'\n'+event.notes;
   if(v.newOpportunity==='yes')event.newOpportunity=true;
  }
