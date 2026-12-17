@@ -112,6 +112,8 @@ function normalizePayload(input) {
     },
     appointment: { date, window },
     photos,
+    // Preserve only explicit selections; unchecked, missing and invalid values are not consent.
+    ...Object.fromEntries(['service','followup','review'].map(key=>['sms_'+key,input['sms_'+key]==='yes'?'yes':'no'])),
     terms: { acceptedAt: new Date().toISOString(), signature, version: termsInput.version },
     attribution: input.attribution && typeof input.attribution === 'object'
       ? Object.fromEntries(Object.entries(osAttribution(input.attribution).attribution).filter(([, value]) => value))
