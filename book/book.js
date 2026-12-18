@@ -7,6 +7,8 @@ import {
 
 const ENDPOINT = '/.netlify/functions/os-event';
 const STEPS = 5;
+const CLOSED_REQUEST_DATES = new Set(['2026-12-24', '2026-12-25', '2026-12-26']);
+const isRequestDateOpen = (day) => !CLOSED_REQUEST_DATES.has(day);
 const $ = (sel, root = document) => root.querySelector(sel);
 const form = $('#byd');
 const state = { size: '', service: '', extras: [], lastCleaned: '', city: '', otherCity: '', street: '', zip: '', date: '', window: '', returning: false, agree: false, frequency: '', name: '', phone: '', email: '', vehicle: '', notes: '' };
@@ -94,7 +96,7 @@ function renderWhen() {
     CITIES.forEach((name) => city.append(el('option', { value: name, text: name })));
     city.append(el('option', { value: 'Other', text: 'Somewhere else' }));
   }
-  $('#bydDays').replaceChildren(...requestDays().map((day) => {
+  $('#bydDays').replaceChildren(...requestDays(new Date(), 12 + CLOSED_REQUEST_DATES.size).filter((day) => isRequestDateOpen(isoDate(day))).slice(0, 12).map((day) => {
     const value = isoDate(day);
     return el('label', { class: 'byd-day' },
       el('input', { type: 'radio', name: 'date', value, class: 'byd-radio', checked: state.date === value }),
@@ -220,7 +222,7 @@ function problem(n) {
     if (!state.city) return 'Choose your city.';
     if (state.city === 'Other' && !state.otherCity.trim()) return 'Tell us your town.';
     if (!state.street.trim()) return 'Enter the address where the vehicle will be.';
-    if (!state.date) return 'Pick a preferred day.';
+    if (!state.date || !isRequestDateOpen(state.date)) return 'Pick an available preferred day.';
     if (!state.window) return 'Pick a time of day.';
   }
   if (n === 5) {
