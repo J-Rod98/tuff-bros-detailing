@@ -22,7 +22,7 @@ export async function enqueue(event){
 export function clean(value,max=200){return String(value||'').trim().slice(0,max);}
 export function safePath(value){const path=clean(value).split('?')[0];return /^\/[a-zA-Z0-9_./-]*$/.test(path)?path:'/';}
 const originalKeys = ['utm_source','utm_medium','utm_campaign','utm_term','utm_content','gclid','gbraid','wbraid','fbclid','referrer_host','landing_page'];
-const extraKeys = ['utm_id','campaign_id','adgroup_id','adset_id','ad_id'];
+const extraKeys = ['first_touch_version','utm_id','campaign_id','adgroup_id','adset_id','ad_id'];
 const knownTag = (value, max) => {
  const tag = typeof value === 'string' ? clean(value,max) : '';
  return /^(not_set|\(not set\)|unknown|direct_or_unknown|\(direct\)|direct)$/i.test(tag)||/[{}]/.test(tag)?'':tag;

@@ -119,7 +119,7 @@ document.addEventListener('DOMContentLoaded', function () {
     setHiddenField('utmMedium', attribution.utm_medium);
     setHiddenField('utmCampaign', attribution.utm_campaign);
     setHiddenField('utmContent', attribution.utm_content);
-    ['gclid','gbraid','wbraid','utm_term'].forEach(function(key) { setHiddenField(key, attribution[key]); });
+    ['gclid','gbraid','wbraid','utm_term','fbclid','first_touch_version'].forEach(function(key) { setHiddenField(key, attribution[key]); });
   }
   syncAttributionFields();
   document.addEventListener('tuff-privacy-change', syncAttributionFields);

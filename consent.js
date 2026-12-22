@@ -43,8 +43,10 @@
   function clearOptionalStorage() {
     try {
       sessionStorage.removeItem('tuffBrosAttribution');
+      sessionStorage.removeItem('tuffBrosFirstTouchV1');
       sessionStorage.removeItem('tuff-bros:google-ad-visit');
     } catch (_) {}
+    try {localStorage.removeItem('tuffBrosFirstTouchV1');} catch (_) {}
     for (const pair of document.cookie.split(';')) {
       const name = pair.split('=')[0].trim();
       if (!/^(_ga(?:_\w+)?|_gcl_\w+|_fbp|_fbc|_gid|_gat(?:_\w+)?)$/.test(name)) continue;

@@ -10,10 +10,10 @@
 <link rel="stylesheet" href="/home-fonts.css?v=1">
 <link rel="stylesheet" href="/styles.css?v=22-club">
 <link rel="stylesheet" href="/mobile-detailing-quote/page.css">
-<script src="/attribution.js?v=3" defer></script>
-<script src="/consent.js?v=1" data-meta="yes"></script>
+<script src="/attribution.js?v=4" defer></script>
+<script src="/consent.js?v=2" data-meta="yes"></script>
 <script src="/os-client.js?v=5" defer></script>
-<script src="/script.js?v=15" defer></script>
+<script src="/script.js?v=16" defer></script>
 <script src="/google-ads-website-calls.js?v=2" defer></script>
 </head>
 <body>
@@ -71,6 +71,12 @@
 <section id="quote" class="quote-section"><div class="container"><div class="quote-wrap">
 <h2 class="section-title">Get my detailing quote</h2>
 <form id="quoteForm" class="quote-form" action="/.netlify/functions/os-event" method="post" enctype="multipart/form-data">
+        <input type="hidden" name="first_touch_version" id="first_touch_version">
+        <input type="hidden" name="utm_campaign" id="utmCampaign">
+        <input type="hidden" name="utm_medium" id="utmMedium">
+        <input type="hidden" name="utm_source" id="utmSource">
+        <input type="hidden" name="fbclid" id="fbclid">
+        <input type="hidden" name="gclid" id="gclid">
 <input type="text" class="hp-field" name="_gotcha" tabindex="-1" aria-hidden="true" autocomplete="off">
 <div class="form-grid">
 <div class="form-row"><label for="name">Name</label><input id="name" name="name" autocomplete="name" maxlength="100" pattern=".*\S.*" required></div>

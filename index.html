@@ -28,8 +28,8 @@
 <link rel="stylesheet" href="home-fonts.css?v=1">
 
 <!-- Google Analytics 4 (Measurement ID: G-30PYXCXW4W) -->
-<script src="/attribution.js?v=3" defer></script>
-<script src="/consent.js?v=1" data-meta="yes"></script>
+<script src="/attribution.js?v=4" defer></script>
+<script src="/consent.js?v=2" data-meta="yes"></script>
 
 <link rel="stylesheet" href="styles.css?v=22-club">
 <script type="application/ld+json">
@@ -721,6 +721,8 @@
         </p>
       </div>
       <form id="quoteForm" class="quote-form" action="/.netlify/functions/os-event" method="POST">
+        <input type="hidden" name="first_touch_version" id="first_touch_version">
+        <input type="hidden" name="fbclid" id="fbclid">
         <!-- Spam honeypot: hidden from humans, bots fill it and get rejected by the intake form -->
         <input type="text" name="_gotcha" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
         <input type="hidden" name="ceramic_package" id="ceramicPackage">
@@ -983,6 +985,6 @@
 </footer>
 
 <script src="/os-client.js?v=5" defer></script>
-<script src="script.js?v=15"></script>
+<script src="script.js?v=16"></script>
 </body>
 </html>
