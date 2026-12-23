@@ -4,16 +4,17 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 const source = readFileSync(new URL('../script.js', import.meta.url), 'utf8');
 
-function setup({ analytics = true, analyticsThrows = false, metaThrows = false, observe = false } = {}) {
+function setup({ analytics = true, analyticsThrows = false, metaThrows = false, observe = false, name } = {}) {
   let submit;
   let observerCallback;
   const listeners = {}, linkListeners = {}, visibility = [];
-  const calls = [], events = [], redirects = [], timers = [];
+  const calls = [], events = [], redirects = [], timers = [], meta = [];
   const button = { textContent: 'Send', disabled: false };
   const error = { hidden: true, scrollIntoView() {} };
   const form = { action: 'https://formspree.io/f/maqgpbrp', valid: true,
     checkValidity() { return this.valid; }, reportValidity() {}, reset() {},
     addEventListener(type, handler) { listeners[type] = handler; if (type === 'submit') submit = handler; } };
+  if (name !== undefined) form.elements = { namedItem(key) { return key === 'name' ? { value: name } : null; } };
   const link = { className: 'nav-quote', addEventListener(type, handler) { linkListeners[type] = handler; } };
   const doc = {
     addEventListener(type, handler) { if (type === 'DOMContentLoaded') handler(); },
@@ -26,7 +27,7 @@ function setup({ analytics = true, analyticsThrows = false, metaThrows = false, 
   const win = { location: { search: '', pathname: '/', origin: 'https://tuffbrosdetailing.com', assign(url) { redirects.push(url); } },
     sessionStorage: storage, matchMedia() { return { matches: true }; },
     setTimeout(fn, ms) { timers.push({ fn, ms }); },
-    fbq(...args) { if (metaThrows && args[1] === 'Lead') throw new Error('Meta unavailable'); } };
+    fbq(...args) { meta.push(args); if (metaThrows && args[1] === 'Lead') throw new Error('Meta unavailable'); } };
   if (analytics) win.gtag = (...args) => { if (analyticsThrows) throw new Error('Analytics unavailable'); events.push(args); };
   class Observer { constructor(callback) { observerCallback = callback; } observe() {} }
   if (observe) win.IntersectionObserver = Observer;
@@ -34,7 +35,7 @@ function setup({ analytics = true, analyticsThrows = false, metaThrows = false, 
   vm.runInNewContext(source, { document: doc, window: win, sessionStorage: storage, URL, URLSearchParams,
     IntersectionObserver: Observer,
     FormData: class {}, fetch(...args) { calls.push(args); return new Promise((resolve, reject) => pending.push({ resolve, reject })); } });
-  return { submit: () => submit({ preventDefault() {} }), form, button, error, calls, events, redirects, timers, pending,
+  return { submit: () => submit({ preventDefault() {} }), form, button, error, calls, events, redirects, timers, pending, meta,
     listeners, linkListeners, visibility, visible(value) { observerCallback([{ isIntersecting: value }]); } };
 }
 const flush = () => new Promise(resolve => setImmediate(resolve));
@@ -113,4 +114,25 @@ test('invalid optional fields are revealed for correction', () => {
   const s = setup(), extras = { open: false };
   s.listeners.invalid({ target: { closest: () => extras } });
   assert.equal(extras.open, true);
+});
+
+test('owner TEST inquiries reach Ops but fire no Google or Meta lead events', async () => {
+  for (const name of ['TEST Accept', '  test decline', 'TEST']) {
+    const s = setup({ name });
+    s.submit(); assert.equal(s.calls.length, 1);
+    s.pending[0].resolve({ ok: true }); await flush();
+    assert.equal(s.events.filter(e => e[1] === 'generate_lead').length, 0, name);
+    assert.equal(s.meta.filter(a => a[1] === 'Lead').length, 0, name);
+    assert.equal(s.timers[0].ms, 1800); s.timers[0].fn();
+    assert.deepEqual(s.redirects, ['/quote-received/']);
+  }
+});
+
+test('real names that merely contain or start with test-like words still count as leads', async () => {
+  for (const name of ['Testa Brown', 'Tester Jones', 'Jo Test']) {
+    const s = setup({ name });
+    s.submit(); s.pending[0].resolve({ ok: true }); await flush();
+    assert.equal(s.events.filter(e => e[1] === 'generate_lead').length, 1, name);
+    assert.equal(s.meta.filter(a => a[1] === 'Lead').length, 1, name);
+  }
 });
