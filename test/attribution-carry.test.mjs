@@ -69,3 +69,11 @@ test('a forged landing page is ignored and an untagged carry is not trusted', ()
   const c = browser(); const q = open(c, '/?tb_landing=/ceramic-coating-little-rock-ar/'); q.choose('accept');
   assert.equal(q.read().landing_page, '/');
 });
+
+test('a visitor who never answers the banner sends and stores nothing, even with tags in the address', () => {
+  const b = browser(); const next = open(b, AD, 'https://www.google.com/').click(QUOTE);
+  assert.match(next, /gclid=click_1/);
+  const form = open(b, next, ORIGIN + AD);
+  assert.equal(Object.keys(form.read()).length, 0);
+  assert.equal(b.local.map.size, 0); assert.equal(b.session.map.size, 0);
+});
