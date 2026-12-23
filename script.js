@@ -237,6 +237,18 @@ document.addEventListener('DOMContentLoaded', function () {
   if (serviceField) serviceField.addEventListener('change', updateQuoteQuestions);
   updateQuoteQuestions();
 
+  // Owner test inquiries (name starting with "TEST") still reach Ops with their
+  // attribution, but never fire Google or Meta lead events.
+  function isTestInquiry(value) {
+    return /^\s*TEST\b/i.test(String(value || ''));
+  }
+  function quoteNameValue() {
+    try {
+      var field = form.elements && typeof form.elements.namedItem === 'function' ? form.elements.namedItem('name') : null;
+      return field ? field.value : '';
+    } catch (_) { return ''; }
+  }
+
   var quoteSubmitting = false;
   var quoteAccepted = false;
   form.addEventListener('submit', function (e) {
@@ -256,6 +268,7 @@ document.addEventListener('DOMContentLoaded', function () {
     submitBtn.disabled = true;
     submitBtn.textContent = 'Sending…';
 
+    var testInquiry = isTestInquiry(quoteNameValue());
     syncAttributionFields();
     (window.TuffOS ? window.TuffOS.submitQuote(form) : Promise.reject(new Error('Please reload and try again.')))
       .then(function (response) {
@@ -271,6 +284,7 @@ document.addEventListener('DOMContentLoaded', function () {
             window.location.assign('/quote-received/');
           }
           window.setTimeout(redirectToConfirmation, 1800);
+          if (testInquiry) return;
           try {
             trackEvent('generate_lead', {
               form_id: 'quoteForm',

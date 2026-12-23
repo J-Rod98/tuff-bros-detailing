@@ -281,8 +281,11 @@ async function submit() {
   if (response && response.ok) {
     try { sessionStorage.removeItem('tuff_byd_id'); } catch (_) { /* private mode */ }
     done(id);
-    track('generate_lead', { form_id: 'build_your_detail' });
-    try { if (typeof window.fbq === 'function') window.fbq('track', 'Lead'); } catch (_) { /* optional */ }
+    // Owner test requests (name starting with "TEST") reach Ops but fire no Google or Meta lead events.
+    if (!/^\s*TEST\b/i.test(String(state.name || ''))) {
+      track('generate_lead', { form_id: 'build_your_detail' });
+      try { if (typeof window.fbq === 'function') window.fbq('track', 'Lead'); } catch (_) { /* optional */ }
+    }
     return;
   }
   let message = 'We couldn’t send that. Please try again, or call or text ' + PHONE_DISPLAY + '.';
