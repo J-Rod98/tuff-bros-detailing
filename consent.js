@@ -15,7 +15,7 @@
   }
   let choice = savedChoice(), started = false, banner, settings, previousFocus;
   const allows = () => !globalPrivacy && choice === 'accept';
-  window.TuffConsent = {allows};
+  window.TuffConsent = {allows, declined: () => globalPrivacy || choice === 'reject'};
   function load(src) {
     const element = document.createElement('script');
     element.src = src;
