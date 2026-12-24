@@ -1138,7 +1138,7 @@ section[id], body > #top { scroll-margin-top: 84px; }
   grid-template-columns: 1fr 1fr;
   gap: 16px 18px;
 }
-.form-row { display: flex; flex-direction: column; }
+.form-row { display: flex; flex-direction: column; min-width: 0; }
 .form-row-full { grid-column: 1 / -1; }
 .form-row label {
   font-weight: 600;
@@ -1469,7 +1469,7 @@ summary:focus-visible {
   .trustbar-inner { grid-template-columns: 1fr; }
   .tb-item { border-left: none; padding-left: 0; }
   .areas-list { grid-template-columns: 1fr 1fr; }
-  .form-grid { grid-template-columns: 1fr; }
+  .form-grid { grid-template-columns: minmax(0, 1fr); }
   .quote-wrap { padding: 28px 20px; }
   .footer-grid { grid-template-columns: 1fr; }
   .hero-trust { gap: 8px 18px; }
