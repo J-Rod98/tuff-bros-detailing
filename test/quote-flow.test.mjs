@@ -153,3 +153,12 @@ test('pages use the current review count and no coating brand or old lifespan', 
   assert.ok(pages.length > 30);
   for (const path of pages) assert.doesNotMatch(readPage(path), /gyeon|pure evo|36 (Google )?Reviews|up to 3 years/i, path);
 });
+
+test('every ad page form accepts a vehicle without its year but not a blank one', () => {
+  for (const path of ['mobile-detailing-quote/index.html', 'ceramic-coating-little-rock-ar/index.html', 'paint-correction-little-rock-ar/index.html']) {
+    const input = readPage(path).match(/<input[^>]*id="vehicle"[^>]*>/)[0];
+    const pattern = new RegExp(`^(?:${input.match(/pattern="([^"]*)"/)?.[1] ?? '.*'})$`, 'v');
+    for (const value of ['Honda Accord', '2020 Honda Accord', 'F-150', 'Accord 2020']) assert.match(value, pattern, path);
+    assert.match(input, / required>/, path);
+  }
+});
