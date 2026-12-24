@@ -743,6 +743,7 @@ section[id], body > #top { scroll-margin-top: 84px; }
   box-shadow: 0 10px 26px rgba(20,16,10,.09);
 }
 .ceramic-project img { width: 100%; height: min(27vw, 320px); object-fit: cover; display: block; }
+#work .ceramic-project:first-child img { object-position: 50% 88%; }
 .ceramic-project figcaption { padding: 13px 16px 15px; }
 .ceramic-project figcaption strong { display: block; color: var(--ink); font-family: var(--font-head); font-size: 1.05rem; text-transform: uppercase; letter-spacing: .35px; }
 .ceramic-project figcaption span { display: block; margin-top: 3px; color: var(--ink-muted); font-size: .88rem; }
