@@ -137,7 +137,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
   if (!form) return;
 
-  var pageService = typeof form.getAttribute === 'function' ? form.getAttribute('data-service') : '';
+  var formSetting = function (name) { return typeof form.getAttribute === 'function' ? form.getAttribute(name) : ''; };
+  // data-service: the page sells one service. data-default-service: starting choice the visitor can change.
+  var pageService = formSetting('data-service');
+  var defaultService = formSetting('data-default-service');
 
   // Measure actual form exposure and the first edit, once per page load.
   var quoteViewed = false;
@@ -227,11 +230,12 @@ document.addEventListener('DOMContentLoaded', function () {
     'full-detail': 'Full Detail',
     'paint-correction': 'Paint Correction'
   };
-  // A service page's own form names its service in data-service; the homepage form reads the link.
   var requestedKey = pageService || query.get('service');
   var requestedService = serviceNames[requestedKey];
   var requestedPackage = requestedKey === 'ceramic' ? packageNames[query.get('package')] : '';
   if (serviceField && requestedService) serviceField.value = requestedService;
+  // Covers no service in the link, and one this page's form does not list.
+  if (serviceField && !serviceField.value && serviceNames[defaultService]) serviceField.value = serviceNames[defaultService];
   if (packageField && requestedPackage) packageField.value = requestedPackage;
   function updateQuoteQuestions() {
     var service = serviceField ? serviceField.value : '';
@@ -252,7 +256,14 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   }
   if (serviceField) serviceField.addEventListener('change', updateQuoteQuestions);
-  // Package buttons on the same page as the form pick that package.
+  // Buttons on the same page as the form pick that service or package.
+  document.querySelectorAll('[data-quote-service]').forEach(function (link) {
+    link.addEventListener('click', function () {
+      var chosen = serviceNames[link.getAttribute('data-quote-service')];
+      if (serviceField && chosen) serviceField.value = chosen;
+      updateQuoteQuestions();
+    });
+  });
   document.querySelectorAll('[data-quote-package]').forEach(function (link) {
     link.addEventListener('click', function () {
       var chosen = packageNames[link.getAttribute('data-quote-package')];

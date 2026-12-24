@@ -4,8 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mobile Detailing at Your Driveway in Central Arkansas | Tuff Bros</title>
-<meta name="description" content="Get a quote for professional interior or full detailing at your driveway in Central Arkansas.">
+<meta name="description" content="Full details from $300 at your driveway in Central Arkansas. Get a free quote.">
 <link rel="icon" href="/favicon-tb-2026-96.png">
+<!-- Ad landing page: kept out of search results so it does not compete with /mobile-detailing-little-rock-ar/ -->
+<meta name="robots" content="noindex, follow">
 <link rel="canonical" href="https://tuffbrosdetailing.com/mobile-detailing-quote/">
 <link rel="stylesheet" href="/home-fonts.css?v=1">
 <link rel="stylesheet" href="/styles.css?v=23-packages">
@@ -25,9 +27,35 @@
 <main>
 <section class="drive-hero"><div class="container">
 <div><h1>Mobile Detailing at Your Driveway in Central Arkansas.</h1>
-<p>We detail your car while you go about your day.</p>
+<p>We detail your car while you go about your day. <strong>Full Details from $300</strong> for cars and $350 for SUVs and trucks.</p>
+<p class="microcopy">5.0 stars from 36 Google reviews &bull; Detailing since 2017 &bull; We bring water and power</p>
 <a class="btn btn-primary btn-lg" href="#quote">Get My Quote</a></div>
 <img class="drive-photo" src="/work-little-rock-vw-tiguan-800.webp" alt="Black Volkswagen Tiguan detailed by Tuff Bros in Little Rock" width="800" height="600" fetchpriority="high">
+</div></section>
+<section class="pricing" id="packages"><div class="container">
+<h2 class="section-title">Choose your detail</h2>
+<p class="section-lead">Starting prices. Your final price depends on vehicle size and condition.</p>
+<div class="pricing-grid">
+<article class="price-card featured"><p class="price-badge">Most Popular</p><h3>Full Detail</h3>
+<p class="price-row"><span>Cars</span><strong>from $300</strong></p>
+<p class="price-row"><span>SUVs / trucks</span><strong>from $350</strong></p>
+<p class="price-row"><span>XL SUVs / minivans</span><strong>from $400</strong></p>
+<p class="price-note">A deep interior clean plus an exterior hand wash and spray wax, in one visit.</p>
+<a href="#quote" data-quote-service="full-detail" class="btn btn-primary btn-block btn-sm">Get a Full Detail Quote</a></article>
+<article class="price-card"><h3>Deep Interior Clean</h3>
+<p class="price-row"><span>Cars</span><strong>from $180</strong></p>
+<p class="price-row"><span>SUVs / trucks</span><strong>from $220</strong></p>
+<p class="price-row"><span>XL SUVs / minivans</span><strong>from $270</strong></p>
+<p class="price-note">Seats, carpets, mats, dash, door panels, vents, and interior glass.</p>
+<a href="#quote" data-quote-service="deep-interior" class="btn btn-outline btn-block btn-sm">Get an Interior Quote</a></article>
+<article class="price-card"><h3>Wash, Clay &amp; Seal</h3>
+<p class="price-row"><span>Cars</span><strong>from $199</strong></p>
+<p class="price-row"><span>SUVs / trucks</span><strong>from $249</strong></p>
+<p class="price-row"><span>XL SUVs / minivans</span><strong>from $299</strong></p>
+<p class="price-note">Hand wash, clay treatment, and paint sealant. Exterior only.</p>
+<a href="#quote" data-quote-service="wash-clay-seal" class="btn btn-outline btn-block btn-sm">Get an Exterior Quote</a></article>
+</div>
+<p class="area">We come to Little Rock, North Little Rock, Sherwood, Maumelle, Jacksonville, Cabot, Conway, Bryant, and Benton.</p>
 </div></section>
 <section class="beforeafter"><div class="container">
 <h2 class="section-title">Before &amp; after</h2>
@@ -59,18 +87,9 @@
         <footer class="testimonial-author">Dirk Wilder</footer>
       </blockquote></div></div>
 </div></section>
-<section class="pricing"><div class="container">
-<h2 class="section-title">Choose your detail</h2>
-<div class="drive-grid"><article class="price-card"><h3>Interior Detail</h3><p class="price-note">Our Deep Interior Clean tackles seats, carpets, mats, and cabin surfaces.</p><p class="price-row"><span>Cars</span><strong>from $180</strong></p>
-<p class="price-row"><span>SUVs / trucks</span><strong>from $220</strong></p>
-<p class="price-row"><span>XL SUVs / minivans</span><strong>from $270</strong></p></article><article class="price-card"><h3>Full Detail</h3><p class="price-note">A deep interior clean plus an exterior wash and paint protection.</p><p class="price-row"><span>Cars</span><strong>from $300</strong></p>
-<p class="price-row"><span>SUVs / trucks</span><strong>from $350</strong></p>
-<p class="price-row"><span>XL SUVs / minivans</span><strong>from $400</strong></p></article></div>
-<p class="area">We come to Little Rock, North Little Rock, Sherwood, Maumelle, Jacksonville, Cabot, Conway, Bryant, and Benton.</p>
-</div></section>
 <section id="quote" class="quote-section"><div class="container"><div class="quote-wrap">
 <h2 class="section-title">Get my detailing quote</h2>
-<form id="quoteForm" class="quote-form" action="/.netlify/functions/os-event" method="post" enctype="multipart/form-data">
+<form id="quoteForm" class="quote-form" data-default-service="full-detail" action="/.netlify/functions/os-event" method="post" enctype="multipart/form-data">
         <input type="hidden" name="first_touch_version" id="first_touch_version">
         <input type="hidden" name="utm_campaign" id="utmCampaign">
         <input type="hidden" name="utm_medium" id="utmMedium">
@@ -85,8 +104,9 @@
 <div class="form-row"><label for="vehicle">Vehicle year, make, and model</label><input id="vehicle" name="vehicle" placeholder="e.g. 2020 Honda Accord" maxlength="150" pattern="\s*[0-9]{4}\s+\S+\s+.*\S.*" title="Enter the year, make, and model, such as 2020 Honda Accord." required></div>
 <div class="form-row form-row-full"><label for="service">Service wanted</label><select id="service" name="service" required>
 <option value="">Choose a service</option>
-<option value="Deep Interior Clean">Interior Detail</option>
 <option>Full Detail</option>
+<option>Deep Interior Clean</option>
+<option>Wash, Clay &amp; Seal</option>
 <option value="Not Sure / Need Help Deciding">Not sure</option>
 </select></div>
 <div class="form-row form-row-full">

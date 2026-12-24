@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const source = readFileSync(new URL('../script.js', import.meta.url), 'utf8');
-function initializeQuote(search, pageService) {
+function initializeQuote(search, pageService, defaultService) {
   const listeners = {};
   const fields = new Map();
   const field = (id) => {
@@ -13,14 +13,15 @@ function initializeQuote(search, pageService) {
   };
   for (const id of ['service', 'ceramicInterest', 'ceramicPackage', 'quotePackageSummary', 'submitBtn']) field(id);
   field('ceramicInterest').value = 'No';
-  fields.set('quoteForm', { getAttribute(name) { return name === 'data-service' ? pageService || null : null; }, addEventListener(type, handler) { listeners[`quoteForm:${type}`] = handler; } });
+  fields.set('quoteForm', { getAttribute(name) { return { 'data-service': pageService, 'data-default-service': defaultService }[name] || null; }, addEventListener(type, handler) { listeners[`quoteForm:${type}`] = handler; } });
   const rows = [{ hidden: false, querySelectorAll() { return [{ value: 'No', disabled: false }]; } }];
   const links = ['protection', 'correct-protect', 'pro', 'made-up'].map((key) => ({ getAttribute() { return key; }, addEventListener(type, handler) { listeners[`${key}:${type}`] = handler; } }));
+  const serviceLinks = ['full-detail', 'deep-interior', 'wash-clay-seal'].map((key) => ({ getAttribute() { return key; }, addEventListener(type, handler) { listeners[`${key}:${type}`] = handler; } }));
   const storage = { getItem() { throw new Error('Storage disabled'); }, setItem() { throw new Error('Storage disabled'); } };
   const doc = {
     addEventListener(type, handler) { if (type === 'DOMContentLoaded') handler(); },
     getElementById(id) { return fields.get(id) || null; },
-    querySelectorAll(selector) { return selector === '[data-interior-question]' ? rows : selector === '[data-quote-package]' ? links : []; },
+    querySelectorAll(selector) { return selector === '[data-interior-question]' ? rows : selector === '[data-quote-package]' ? links : selector === '[data-quote-service]' ? serviceLinks : []; },
     createElement() { return {}; },
     getElementsByTagName() { return [{ parentNode: { insertBefore() {} } }]; },
     referrer: ''
@@ -111,4 +112,37 @@ test('pages ad visitors land on lead with main packages, not maintenance prices'
   const outside = home.replace(fold, '');
   assert.doesNotMatch(outside, /from \$(80|95|105|145|150)\b|\$75-|visits from \$75|Wax from \$75/);
   assert.ok(outside.indexOf('<h3>Full Detail Package</h3>') < outside.indexOf('<h3>Interior Detailing</h3>'));
+});
+
+const readPage = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+
+test('each ad funnel page has its own quote form with its service already chosen', () => {
+  const paint = readPage('paint-correction-little-rock-ar/index.html');
+  assert.match(paint, /<form id="quoteForm"[^>]*data-service="paint-correction"/);
+  assert.match(paint, /name="service" id="service" value="Paint Correction"/);
+  assert.doesNotMatch(paint, /href="\/(\?[^"]*)?#quote"/);
+  assert.equal(initializeQuote('?gclid=abc', 'paint-correction').field('service').value, 'Paint Correction');
+
+  const regular = readPage('mobile-detailing-quote/index.html');
+  assert.match(regular, /<form id="quoteForm"[^>]*data-default-service="full-detail"/);
+  assert.match(regular, /<meta name="robots" content="noindex, follow">/);
+  const options = [...regular.match(/<select id="service"[\s\S]*?<\/select>/)[0].matchAll(/<option(?: value="([^"]*)")?>([^<]*)/g)].map((m) => (m[1] ?? m[2]).replace('&amp;', '&'));
+  const start = initializeQuote('?gclid=abc', '', 'full-detail');
+  assert.equal(start.field('service').value, 'Full Detail');
+  for (const key of ['full-detail', 'deep-interior', 'wash-clay-seal']) {
+    assert.ok(regular.includes(`href="#quote" data-quote-service="${key}"`), key);
+    start.listeners[`${key}:click`]();
+    assert.ok(options.includes(start.field('service').value), key);
+  }
+  assert.equal(initializeQuote('?service=deep-interior', '', 'full-detail').field('service').value, 'Deep Interior Clean');
+});
+
+test('ad funnel pages load the shared tracking, consent and quote scripts', () => {
+  for (const path of ['mobile-detailing-quote/index.html', 'ceramic-coating-little-rock-ar/index.html', 'paint-correction-little-rock-ar/index.html']) {
+    const html = readPage(path);
+    for (const src of ['/attribution.js?v=5', '/consent.js?v=3', '/os-client.js?v=5', '/script.js?v=18', '/google-ads-website-calls.js?v=2']) assert.ok(html.includes(`src="${src}"`), path + ' ' + src);
+    assert.equal(html.match(/id="quoteForm"/g).length, 1, path);
+    assert.match(html, /name="_gotcha"/);
+    assert.doesNotMatch(html, /gift-cards\/">Gift Cards<\/a>\n      <a/, path + ' top menu');
+  }
 });
