@@ -1458,6 +1458,7 @@ summary:focus-visible {
   .pricing-grid { grid-template-columns: 1fr; }
   .price-card-wide { grid-column: span 1; flex-direction: column; align-items: stretch; text-align: center; }
   .price-card-wide .btn { width: 100%; }
+  .price-card-wide .price-note { flex: 0 0 auto; }
   .gallery-grid { grid-template-columns: 1fr; }
   .ceramic-project-grid, .ceramic-offer-grid { grid-template-columns: 1fr; }
   .ceramic-project img { height: 250px; }
