@@ -7,8 +7,8 @@ test('consent is optional and scoped, never inferred from phone or booking terms
  assert.deepEqual(smsConsent({sms_service:'yes',sms_followup:true,sms_review:'yes'}).choices,{service:true,followup:false,review:true});
  assert.match(consentEvidence({sms_followup:'yes'}),/service=no; followup=yes; review=no/);
 });
-test('all three public intake forms have separate unchecked optional controls',()=>{
- for(const path of ['index.html','book/index.html','mobile-detailing-quote/index.html']){
+test('all five public intake forms have separate unchecked optional controls',()=>{
+ for(const path of ['index.html','book/index.html','mobile-detailing-quote/index.html','ceramic-coating-little-rock-ar/index.html','paint-correction-little-rock-ar/index.html']){
   const html=readFileSync(new URL('../'+path,import.meta.url),'utf8');
   for(const key of ['service','followup','review']){
    const tag=html.match(new RegExp('<input[^>]*name="sms_'+key+'"[^>]*>'))?.[0];

@@ -97,6 +97,17 @@ document.addEventListener('DOMContentLoaded', function () {
     reveals.forEach(function (el) { el.classList.add('is-visible'); });
   }
 
+  // ---- Links to a folded section (such as /#maintenance) open it ----
+  function openLinkedDetails() {
+    var id = String(window.location.hash || '').slice(1);
+    var target = id ? document.getElementById(id) : null;
+    if (!target || target.tagName !== 'DETAILS') return;
+    target.open = true;
+    target.scrollIntoView();
+  }
+  openLinkedDetails();
+  if (typeof window.addEventListener === 'function') window.addEventListener('hashchange', openLinkedDetails);
+
   // ---- Quote form ----
   var form = document.getElementById('quoteForm');
   var confirmation = document.getElementById('formConfirmation');
@@ -125,6 +136,11 @@ document.addEventListener('DOMContentLoaded', function () {
   document.addEventListener('tuff-privacy-change', syncAttributionFields);
 
   if (!form) return;
+
+  var formSetting = function (name) { return typeof form.getAttribute === 'function' ? form.getAttribute(name) : ''; };
+  // data-service: the page sells one service. data-default-service: starting choice the visitor can change.
+  var pageService = formSetting('data-service');
+  var defaultService = formSetting('data-default-service');
 
   // Measure actual form exposure and the first edit, once per page load.
   var quoteViewed = false;
@@ -160,6 +176,7 @@ document.addEventListener('DOMContentLoaded', function () {
   // the non-sensitive context into the existing quote form. Photos are
   // intentionally not copied to browser storage.
   (function restoreBookingQuoteContext() {
+    if (pageService) return;
     var raw;
     try { raw = sessionStorage.getItem('tuffbros_booking_quote_context'); } catch (_) { return; }
     if (!raw) return;
@@ -210,11 +227,15 @@ document.addEventListener('DOMContentLoaded', function () {
     'exterior': 'Exterior Detailing',
     'wash-clay-seal': 'Wash, Clay & Seal',
     'basic-in-out': 'Basic In & Out',
-    'full-detail': 'Full Detail'
+    'full-detail': 'Full Detail',
+    'paint-correction': 'Paint Correction'
   };
-  var requestedService = serviceNames[query.get('service')];
-  var requestedPackage = query.get('service') === 'ceramic' ? packageNames[query.get('package')] : '';
+  var requestedKey = pageService || query.get('service');
+  var requestedService = serviceNames[requestedKey];
+  var requestedPackage = requestedKey === 'ceramic' ? packageNames[query.get('package')] : '';
   if (serviceField && requestedService) serviceField.value = requestedService;
+  // Covers no service in the link, and one this page's form does not list.
+  if (serviceField && !serviceField.value && serviceNames[defaultService]) serviceField.value = serviceNames[defaultService];
   if (packageField && requestedPackage) packageField.value = requestedPackage;
   function updateQuoteQuestions() {
     var service = serviceField ? serviceField.value : '';
@@ -235,6 +256,21 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   }
   if (serviceField) serviceField.addEventListener('change', updateQuoteQuestions);
+  // Buttons on the same page as the form pick that service or package.
+  document.querySelectorAll('[data-quote-service]').forEach(function (link) {
+    link.addEventListener('click', function () {
+      var chosen = serviceNames[link.getAttribute('data-quote-service')];
+      if (serviceField && chosen) serviceField.value = chosen;
+      updateQuoteQuestions();
+    });
+  });
+  document.querySelectorAll('[data-quote-package]').forEach(function (link) {
+    link.addEventListener('click', function () {
+      var chosen = packageNames[link.getAttribute('data-quote-package')];
+      if (packageField && chosen) packageField.value = chosen;
+      updateQuoteQuestions();
+    });
+  });
   updateQuoteQuestions();
 
   // Owner test inquiries (name starting with "TEST") still reach Ops with their

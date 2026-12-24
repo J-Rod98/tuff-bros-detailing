@@ -24,7 +24,7 @@ test('an accepted choice loads both vendors and keeps ad personalization denied'
  const consent=r.window.dataLayer[0];assert.equal(consent[0],'consent');assert.equal(consent[2].ad_personalization,'denied');
 });
 test('critical entry pages have a working consent control and no eager external analytics tag',()=>{
- for(const page of ['index.html','book/index.html','privacy/index.html','mobile-detailing-quote/index.html']){
+ for(const page of ['index.html','book/index.html','privacy/index.html','mobile-detailing-quote/index.html','ceramic-coating-little-rock-ar/index.html','paint-correction-little-rock-ar/index.html']){
   const html=readFileSync(new URL('../'+page,import.meta.url),'utf8');
   assert.match(html,/src="\/consent\.js/);assert.doesNotMatch(html,/googletagmanager\.com\/gtag\/js|connect\.facebook\.net\/en_US\/fbevents/);
  }
