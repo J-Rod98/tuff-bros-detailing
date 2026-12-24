@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import vm from 'node:vm';
 
 const source = readFileSync(new URL('../script.js', import.meta.url), 'utf8');
@@ -145,4 +145,11 @@ test('ad funnel pages load the shared tracking, consent and quote scripts', () =
     assert.match(html, /name="_gotcha"/);
     assert.doesNotMatch(html, /gift-cards\/">Gift Cards<\/a>\n      <a/, path + ' top menu');
   }
+});
+
+test('pages use the current review count and no coating brand or old lifespan', () => {
+  const root = new URL('../', import.meta.url);
+  const pages = readdirSync(root, { recursive: true }).filter((path) => path.endsWith('.html') && !path.includes('node_modules'));
+  assert.ok(pages.length > 30);
+  for (const path of pages) assert.doesNotMatch(readPage(path), /gyeon|pure evo|36 (Google )?Reviews|up to 3 years/i, path);
 });
