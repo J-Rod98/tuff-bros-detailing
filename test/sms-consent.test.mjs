@@ -17,3 +17,24 @@ test('all five public intake forms have separate unchecked optional controls',()
   }
  }
 });
+
+import {transactionalReceipt,serviceConsentWording} from '../netlify/functions/lib/sms-consent.mjs';
+test('only explicit checked quote consent on an actual known form produces a selected receipt',()=>{
+ const event={phone:'5015550199',path:'/mobile-detailing-quote/'},ref='https://tuffbrosdetailing.com/mobile-detailing-quote/';
+ assert.equal(transactionalReceipt({sms_service:'yes'},event,ref).selected,true);
+ assert.equal(transactionalReceipt({sms_service:true},event,ref).selected,false);
+ assert.equal(transactionalReceipt({sms_followup:'yes'},event,ref).selected,false);
+ assert.equal(transactionalReceipt({sms_service:'yes'},event,'https://other.test/mobile-detailing-quote/').selected,false);
+ assert.equal(transactionalReceipt({sms_service:'yes'},event,'https://tuffbrosdetailing.com/').selected,false);
+ assert.equal(transactionalReceipt({sms_service:'yes'},event,ref).wording,serviceConsentWording);
+});
+
+import {tickWebsiteFirstText} from '../netlify/functions/lib/os-delivery.mjs';
+import {createHmac} from 'node:crypto';
+test('dedicated minute tick signs only the first quote route, without any customer payload',async()=>{
+ const timestamp=1760000000000,readSettings=async()=>({serviceToken:'mock-credential',hmacKey:'mock-secret'});
+ let calls=0;
+ const fetcher=async(url,options)=>{calls++;const path=new URL(url).pathname;assert.equal(path,'/api/twilio-messaging/first-quote-tick');assert.equal(options.body,'{}');assert.equal(options.headers['X-Website-Signature'],createHmac('sha256','mock-secret').update(['POST',path,String(timestamp),'{}'].join('\n')).digest('hex'));return Response.json({ok:true,enabled:false});};
+ assert.deepEqual(await tickWebsiteFirstText({fetcher,readSettings,now:()=>timestamp}),{ok:true,enabled:false});assert.equal(calls,1);
+ assert.deepEqual(await tickWebsiteFirstText({fetcher,readSettings:async()=>null}),{available:false});assert.equal(calls,1);
+});

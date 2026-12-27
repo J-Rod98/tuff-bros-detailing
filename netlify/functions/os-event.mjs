@@ -1,4 +1,4 @@
-import {consentEvidence} from './lib/sms-consent.mjs';
+import {consentEvidence,transactionalReceipt} from './lib/sms-consent.mjs';
 import crypto from 'node:crypto';
 import {respond,readConfig,openingMessage} from './lib/receptionist.mjs';
 import {json,bookingStore,sameOrigin,takeRateLimit} from './lib/booking-security.mjs';
@@ -30,6 +30,7 @@ export default async request=>{
   const reportedSource = clean(v.reportedSource, 100);
   if (reportedSources.has(reportedSource)) event.reportedSource = reportedSource;
   event.notes = consentEvidence(v)+'\n'+event.notes;
+  event.serviceTextConsent=transactionalReceipt(v,event,request.headers.get('referer'));
   if(v.newOpportunity==='yes')event.newOpportunity=true;
  }
  if(kind==='chat'){event.body=clean(v.body,4000);event.conversationId=chat.id;event.receptionist={speaker:'customer',channel:'website',needsHuman:false,summary:'',reason:''};if(!event.body)return json({error:'Enter a message.'},400);await bookingStore('os-conversations').setJSON(chat.id,{name:event.name,phone:event.phone,createdAt:event.at},{onlyIfNew:true});}

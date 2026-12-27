@@ -119,3 +119,12 @@ export async function syncGoogleProfileCallLog({fetcher=fetch,readSettings=setti
  if(!status?.checkedAt||!Number.isSafeInteger(status.added))throw Error('Google profile call sync returned no receipt.');
  return {checkedAt:status.checkedAt,added:status.added};
 }
+
+export async function tickWebsiteFirstText({fetcher=fetch,readSettings=settings,now=Date.now}={}) {
+ const c=await readSettings(); if(!c?.serviceToken||!c.hmacKey)return {available:false};
+ const path='/api/twilio-messaging/first-quote-tick',body='{}',timestamp=String(now());
+ const signature=crypto.createHmac('sha256',c.hmacKey).update(['POST',path,timestamp,body].join('\n')).digest('hex');
+ const response=await fetcher(OS+path,{method:'POST',headers:{'Content-Type':'application/json','OAI-Sites-Authorization':'Bearer '+c.serviceToken,'X-Website-Timestamp':timestamp,'X-Website-Signature':signature},body,redirect:'error',signal:AbortSignal.timeout(50000)});
+ if(!response.ok)throw Error('First-text tick unavailable ('+response.status+').');
+ return response.json();
+}
