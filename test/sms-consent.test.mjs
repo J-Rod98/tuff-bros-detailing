@@ -31,10 +31,11 @@ test('only explicit checked quote consent on an actual known form produces a sel
 
 import {tickWebsiteFirstText} from '../netlify/functions/lib/os-delivery.mjs';
 import {createHmac} from 'node:crypto';
-test('dedicated minute tick signs only the first quote route, without any customer payload',async()=>{
+test('minute tick transports only hashed Facebook event receipts and signed health',async()=>{
  const timestamp=1760000000000,readSettings=async()=>({serviceToken:'mock-credential',hmacKey:'mock-secret'});
- let calls=0;
- const fetcher=async(url,options)=>{calls++;const path=new URL(url).pathname;assert.equal(path,'/api/twilio-messaging/first-quote-tick');assert.equal(options.body,'{}');assert.equal(options.headers['X-Website-Signature'],createHmac('sha256','mock-secret').update(['POST',path,String(timestamp),'{}'].join('\n')).digest('hex'));return Response.json({ok:true,enabled:false});};
- assert.deepEqual(await tickWebsiteFirstText({fetcher,readSettings,now:()=>timestamp}),{ok:true,enabled:false});assert.equal(calls,1);
- assert.deepEqual(await tickWebsiteFirstText({fetcher,readSettings:async()=>null}),{available:false});assert.equal(calls,1);
+ const match={id:'a'.repeat(64),at:timestamp};let calls=[];
+ const fetcher=async(url,options)=>{const path=new URL(url).pathname;calls.push(path);assert.equal(options.headers['X-Website-Signature'],createHmac('sha256','mock-secret').update(['POST',path,String(timestamp),options.body].join('\n')).digest('hex'));if(path.endsWith('owner-push-facebook')){assert.deepEqual(JSON.parse(options.body),[match]);return Response.json({accepted:[match.id]});}assert.deepEqual(JSON.parse(options.body),{facebookHealthy:true});return Response.json({ok:true,enabled:false});};
+ const relay=async send=>{assert.deepEqual(await send([match]),{accepted:[match.id]});return {healthy:true};};
+ assert.deepEqual(await tickWebsiteFirstText({fetcher,readSettings,now:()=>timestamp,relay}),{ok:true,enabled:false});assert.equal(calls.length,2);
+ assert.deepEqual(await tickWebsiteFirstText({fetcher,readSettings:async()=>null}),{available:false});assert.equal(calls.length,2);
 });

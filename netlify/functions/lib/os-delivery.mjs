@@ -120,11 +120,19 @@ export async function syncGoogleProfileCallLog({fetcher=fetch,readSettings=setti
  return {checkedAt:status.checkedAt,added:status.added};
 }
 
-export async function tickWebsiteFirstText({fetcher=fetch,readSettings=settings,now=Date.now}={}) {
+
+// All customer text attempts remain in Ops. This sends only signed receipt
+// metadata and one heartbeat; no Meta/Twilio customer-send API is called here.
+export async function tickWebsiteFirstText({fetcher=fetch,readSettings=settings,now=Date.now,relay}={}) {
  const c=await readSettings(); if(!c?.serviceToken||!c.hmacKey)return {available:false};
- const path='/api/twilio-messaging/first-quote-tick',body='{}',timestamp=String(now());
- const signature=crypto.createHmac('sha256',c.hmacKey).update(['POST',path,timestamp,body].join('\n')).digest('hex');
- const response=await fetcher(OS+path,{method:'POST',headers:{'Content-Type':'application/json','OAI-Sites-Authorization':'Bearer '+c.serviceToken,'X-Website-Timestamp':timestamp,'X-Website-Signature':signature},body,redirect:'error',signal:AbortSignal.timeout(50000)});
- if(!response.ok)throw Error('First-text tick unavailable ('+response.status+').');
- return response.json();
+ const signed=async(path,value)=>{
+  const body=JSON.stringify(value),timestamp=String(now());
+  const signature=crypto.createHmac('sha256',c.hmacKey).update(['POST',path,timestamp,body].join('\n')).digest('hex');
+  const response=await fetcher(OS+path,{method:'POST',headers:{'Content-Type':'application/json','OAI-Sites-Authorization':'Bearer '+c.serviceToken,'X-Website-Timestamp':timestamp,'X-Website-Signature':signature},body,redirect:'error',signal:AbortSignal.timeout(50000)});
+  if(!response.ok)throw Error('Owner alert/first-text tick unavailable ('+response.status+').');
+  return response.json();
+ };
+ let facebookHealthy=false;
+ try{const relayResult=await (relay||(await import('./owner-push-queue.mjs')).relayFacebookAlerts)(events=>signed('/api/twilio-messaging/owner-push-facebook',events));facebookHealthy=relayResult.healthy===true;}catch{console.error('Facebook owner alert queue not verified.');}
+ return signed('/api/twilio-messaging/first-quote-tick',{facebookHealthy});
 }

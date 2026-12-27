@@ -1,3 +1,4 @@
+import {queueFacebookAlert} from './lib/owner-push-queue.mjs';
 import {readConfig} from './lib/receptionist.mjs';
 import {validSignature,parseEvents,CALLBACK} from './lib/facebook-core.mjs';
 import {queueEvents,verifiedCallback} from './lib/facebook.mjs';
@@ -18,5 +19,8 @@ export default async request=>{
  if(!events.length)return json({ok:true});
  await queueEvents(events); // Acknowledge only after a durable write and worker invocation.
  const r=await fetch(CALLBACK+'-background',{method:'POST',body:raw,headers:{'Content-Type':'application/json','x-hub-signature-256':signature},redirect:'error',signal:AbortSignal.timeout(8000)});
- return r.ok?json({ok:true}):json({error:'Worker unavailable. Retry.'},503);
+ if(!r.ok)return json({error:'Worker unavailable. Retry.'},503);
+ // Original receipt and worker invocation already succeeded. A failed private alert receipt can be retried by Meta without changing the existing intake or reply controls.
+ try{for(const e of events)await queueFacebookAlert(e);}catch{return json({error:'Owner alert receipt unavailable. Retry.'},503);}
+ return json({ok:true});
 };
