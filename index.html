@@ -73,7 +73,7 @@
     "addressRegion": "AR",
     "addressCountry": "US"
   },
-  "priceRange": "$180-$1,499+",
+  "priceRange": "$175-$1,499+",
   "makesOffer": [
     { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Mobile Detailing", "url": "https://tuffbrosdetailing.com/mobile-detailing-little-rock-ar/" } },
     { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Interior Detailing", "url": "https://tuffbrosdetailing.com/interior-detailing-little-rock-ar/" } },
@@ -116,7 +116,7 @@
         {
           "@type": "Question",
           "name": "How much does detailing cost?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Full Details start at $300, Wash, Clay & Seal at $199, and Deep Interior Cleans at $180. Prices vary with vehicle size and condition. Returning customers can book maintenance visits." }
+          "acceptedAnswer": { "@type": "Answer", "text": "Full Details start at $300, Wash, Clay & Seal at $199, and Deep Interior Cleans at $180. One-time basic visits start at $175. Prices vary with vehicle size and condition. Returning customers can book maintenance visits for less." }
         },
         {
           "@type": "Question",
@@ -644,9 +644,42 @@
         <li><span>Heavy dirt, mud or buildup</span><strong>$50 per extra 30 min</strong></li>
       </ul>
     </div>
+    <details class="maint-details" id="one-time">
+      <summary><span class="maint-title">Just need a one-time basic visit?</span> <span class="maint-sub">See wash, inside and in-and-out prices</span></summary>
+      <p class="price-note maint-intro">A lighter clean for a vehicle in good shape. For close to the same price, a Deep Interior Clean from $180 or a Wash, Clay &amp; Seal from $199 does a lot more.</p>
+      <div class="pricing-grid" style="padding-bottom:24px">
+      <div class="price-card price-card-maint">
+        <p class="price-tag">One-time visit</p>
+        <h3>Basic Wash &amp; Wax</h3>
+        <p class="price-row"><span>Cars</span> <strong>from $175</strong></p>
+        <p class="price-row"><span>SUVs / Trucks</span> <strong>from $195</strong></p>
+        <p class="price-row"><span>XL SUVs / Minivans</span> <strong>from $245</strong></p>
+        <p class="price-note">Hand wash, wheels, tires, exterior glass and spray wax.</p>
+        <a href="/book/?service=basic-wash-wax" class="btn btn-outline btn-block btn-sm">Book &amp; See Price</a>
+      </div>
+      <div class="price-card price-card-maint">
+        <p class="price-tag">One-time visit</p>
+        <h3>Quick Interior Clean</h3>
+        <p class="price-row"><span>Cars</span> <strong>from $175</strong></p>
+        <p class="price-row"><span>SUVs / Trucks</span> <strong>from $195</strong></p>
+        <p class="price-row"><span>XL SUVs / Minivans</span> <strong>from $245</strong></p>
+        <p class="price-note">Vacuum, wipe-down, cupholders, and glass. No shampooing, extraction, or stain treatment.</p>
+        <a href="/book/?service=quick-interior" class="btn btn-outline btn-block btn-sm">Book &amp; See Price</a>
+      </div>
+      <div class="price-card price-card-maint">
+        <p class="price-tag">One-time visit</p>
+        <h3>Basic In &amp; Out</h3>
+        <p class="price-row"><span>Cars</span> <strong>from $275</strong></p>
+        <p class="price-row"><span>SUVs / Trucks</span> <strong>from $305</strong></p>
+        <p class="price-row"><span>XL SUVs / Minivans</span> <strong>from $355</strong></p>
+        <p class="price-note">Both of the above in one visit. For a deeper clean, a Full Detail starts at $300.</p>
+        <a href="/book/?service=basic-in-out" class="btn btn-outline btn-block btn-sm">Book &amp; See Price</a>
+      </div>
+      </div>
+    </details>
     <details class="maint-details" id="maintenance">
       <summary><span class="maint-title">Already a Tuff Bros customer?</span> <span class="maint-sub">See maintenance visits and Tuff Club</span></summary>
-      <p class="price-note maint-intro">Maintenance visits are for vehicles we've already given a Full Detail or Deep Interior Clean. First visit? Start with one of the packages above.</p>
+      <p class="price-note maint-intro">Maintenance visits are for vehicles we've already given a Full Detail or Deep Interior Clean. First visit? Start with one of the packages or one-time visits above.</p>
       <div class="pricing-grid">
       <div class="price-card price-card-maint">
         <p class="price-tag">Returning customers</p>
@@ -786,13 +819,13 @@
               <option>Headlight Restoration</option>
               <option>Fleet Detailing</option>
               <option>Not Sure / Need Help Deciding</option>
-              <optgroup label="Returning customers: maintenance visits">
+              <optgroup label="Basic visits">
                 <option>Basic In &amp; Out</option>
                 <option>Quick Interior Clean</option>
                 <option value="Exterior Detailing">Basic Wash &amp; Wax</option>
               </optgroup>
             </select>
-            <p class="microcopy">New customer? Start with a Full Detail, Deep Interior Clean or Wash, Clay &amp; Seal. Quick maintenance visits are for returning customers.</p>
+            <p class="microcopy">Basic visits start at $175 one time. Already had a full or deep detail with us? You pay the lower maintenance price.</p>
           </div>
           <div class="form-row">
             <label for="reportedSource">How did you hear about us? <span class="optional">(optional)</span></label>
@@ -879,7 +912,7 @@
       </details>
       <details class="faq-item">
         <summary>How much does detailing cost?</summary>
-        <div class="faq-body"><p>Full Details start at $300, Wash, Clay &amp; Seal at $199, and Deep Interior Cleans at $180. Prices vary with vehicle size and condition &mdash; request a free quote for an exact price. Returning customers can book <a href="#maintenance">maintenance visits</a>.</p></div>
+        <div class="faq-body"><p>Full Details start at $300, Wash, Clay &amp; Seal at $199, and Deep Interior Cleans at $180. <a href="#one-time">One-time basic visits</a> start at $175. Prices vary with vehicle size and condition &mdash; request a free quote for an exact price. Returning customers can book <a href="#maintenance">maintenance visits</a> for less.</p></div>
       </details>
       <details class="faq-item">
         <summary>How long does a full detail take?</summary>
