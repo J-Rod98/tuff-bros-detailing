@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SERVICES, estimate, extrasFor, getService, requestDays, isoDate, validPhone, buildRequest } from '../book/pricing.js';
+import { SERVICES, estimate, extrasFor, getService, pricesFor, requestDays, isoDate, validPhone, buildRequest } from '../book/pricing.js';
 
 test('base prices match the homepage pricing', () => {
   assert.deepEqual(getService('full-detail').prices, { car: 300, suv: 350, xl: 400 });
@@ -10,10 +10,40 @@ test('base prices match the homepage pricing', () => {
   assert.deepEqual(getService('quick-interior').prices, { car: 80, suv: 100, xl: 150 });
   assert.deepEqual(getService('basic-wash-wax').prices, { car: 75, suv: 95, xl: 145 });
   for (const s of SERVICES) assert.equal(s.prices.xl, s.prices.suv + 50, s.name + ' XL is SUV + $50');
+  for (const s of SERVICES.filter((s) => s.once)) assert.equal(s.once.xl, s.once.suv + 50, s.name + ' one-time XL is SUV + $50');
 });
 
-test('maintenance services are flagged returning-only', () => {
-  assert.deepEqual(SERVICES.filter((s) => s.maintenance).map((s) => s.id).sort(), ['basic-in-out', 'basic-wash-wax', 'quick-interior']);
+test('basic services have a one-time price, and returning customers keep the lower one', async () => {
+  const basics = ['basic-in-out', 'basic-wash-wax', 'quick-interior'];
+  assert.deepEqual(SERVICES.filter((s) => s.maintenance).map((s) => s.id).sort(), basics);
+  assert.deepEqual(SERVICES.filter((s) => s.once).map((s) => s.id).sort(), basics);
+  assert.deepEqual(getService('basic-wash-wax').once, { car: 125, suv: 145, xl: 195 });
+  assert.deepEqual(getService('quick-interior').once, { car: 125, suv: 145, xl: 195 });
+  assert.deepEqual(getService('basic-in-out').once, { car: 225, suv: 255, xl: 305 });
+  assert.equal(estimate({ size: 'suv', service: 'basic-wash-wax' }).total, 145);
+  assert.equal(estimate({ size: 'suv', service: 'basic-wash-wax', returning: true }).total, 95);
+  assert.equal(estimate({ size: 'suv', service: 'full-detail' }).total, estimate({ size: 'suv', service: 'full-detail', returning: true }).total);
+  // The homepage shows both prices, each in its own section.
+  const { readFile } = await import('node:fs/promises');
+  const home = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  for (const [section, returning] of [['one-time', false], ['maintenance', true]]) {
+    const fold = home.match(new RegExp('<details class="maint-details" id="' + section + '">[\\s\\S]*?\n    </details>'))[0];
+    for (const id of basics) {
+      const service = getService(id);
+      const card = fold.split('<div class="price-card').find((part) => part.includes('<h3>' + service.name.replace('&', '&amp;') + '</h3>'));
+      const prices = pricesFor(service, returning);
+      assert.deepEqual([...card.matchAll(/<strong>from \$(\d+)<\/strong>/g)].map((m) => Number(m[1])), [prices.car, prices.suv, prices.xl], section + ' ' + id);
+      assert.ok(card.includes('/book/?service=' + id + (returning ? '&amp;returning=1' : '') + '"'), section + ' link ' + id);
+    }
+  }
+});
+
+test('requests say whether a basic visit used the one-time or returning price', () => {
+  const base = { size: 'car', service: 'quick-interior', city: 'Bryant', street: '1 A', name: 'A', phone: '5015550100', vehicle: 'Camry', notes: '', date: '', window: '', frequency: 'monthly' };
+  const once = buildRequest(base).message, back = buildRequest({ ...base, returning: true }).message;
+  assert.match(once, /\(one-time price, new customer\)\nEstimate shown: from \$125/);
+  assert.match(back, /\(returning customer\)\nEstimate shown: from \$80/);
+  assert.doesNotMatch(buildRequest({ ...base, service: 'full-detail' }).message, /new customer|returning customer/);
 });
 
 test('extras only show where they fit', () => {
@@ -94,10 +124,11 @@ test('Tuff Club prices: bigger discount for more frequent visits', async () => {
 });
 
 test('club price applies only to Basic In & Out on a club schedule', () => {
-  assert.equal(estimate({ size: 'car', service: 'basic-in-out', frequency: 'biweekly' }).total, 105);
-  assert.equal(estimate({ size: 'car', service: 'basic-in-out', frequency: 'once' }).total, 150);
+  assert.equal(estimate({ size: 'car', service: 'basic-in-out', frequency: 'biweekly', returning: true }).total, 105);
+  assert.equal(estimate({ size: 'car', service: 'basic-in-out', frequency: 'biweekly' }).total, 225);
+  assert.equal(estimate({ size: 'car', service: 'basic-in-out', frequency: 'once', returning: true }).total, 150);
   assert.equal(estimate({ size: 'car', service: 'full-detail', frequency: 'monthly' }).total, 300);
-  const p = buildRequest({ size: 'xl', service: 'basic-in-out', frequency: 'bimonthly', extras: ['pet-hair'], city: 'Bryant', street: '1 A', name: 'A', phone: '5015550100', vehicle: 'Tahoe', notes: '', date: '', window: '' });
+  const p = buildRequest({ size: 'xl', service: 'basic-in-out', returning: true, frequency: 'bimonthly', extras: ['pet-hair'], city: 'Bryant', street: '1 A', name: 'A', phone: '5015550100', vehicle: 'Tahoe', notes: '', date: '', window: '' });
   assert.match(p.message, /Tuff Club price applied: \$195 per visit \(regular \$230\), stay-on-schedule terms accepted/);
   assert.match(p.message, /Estimate shown: from \$250/);
 });

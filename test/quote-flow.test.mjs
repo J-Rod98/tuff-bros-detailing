@@ -110,7 +110,12 @@ test('pages ad visitors land on lead with main packages, not maintenance prices'
   const fold = home.match(/<details class="maint-details" id="maintenance">[\s\S]*?\n    <\/details>/)[0];
   for (const key of ['basic-in-out', 'quick-interior', 'basic-wash-wax']) assert.ok(fold.includes(`/book/?service=${key}&amp;returning=1`), key);
   const outside = home.replace(fold, '');
-  assert.doesNotMatch(outside, /from \$(80|95|105|145|150)\b|\$75-|visits from \$75|Wax from \$75/);
+  // The one-time fold is left out here: its $145 is a real one-time price that matches a maintenance one.
+  const oneTime = home.match(/<details class="maint-details" id="one-time">[\s\S]*?\n    <\/details>/)[0];
+  assert.doesNotMatch(oneTime, /from \$(75|80|95|105|150|180|230)\b/);
+  assert.doesNotMatch(outside.replace(oneTime, ''), /from \$(80|95|105|145|150)\b|\$75-|visits from \$75|Wax from \$75/);
+  // One-time basic prices sit in their own fold, below every main package.
+  assert.ok(outside.indexOf('id="one-time"') > outside.indexOf('<h3>Ceramic Coating</h3>'));
   assert.ok(outside.indexOf('<h3>Full Detail Package</h3>') < outside.indexOf('<h3>Interior Detailing</h3>'));
 });
 
