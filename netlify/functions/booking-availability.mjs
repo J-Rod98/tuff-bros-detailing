@@ -1,3 +1,4 @@
+import {readOpsBookingAvailability} from './lib/os-delivery.mjs';
 import { BOOKING_CONFIG } from '../../booking-config.js';
 import { bookingStore, json } from './lib/booking-security.mjs';
 import { jobberGraphql, jobberHasConnection, jobberIsConfigured } from './lib/jobber-client.mjs';
@@ -55,7 +56,7 @@ function morningRange(date) {
   };
 }
 
-async function scheduledMornings(days) {
+export async function scheduledMornings(days) {
   if (!days.length) return new Set();
   const ranges = new Map(days.map((day) => [day, morningRange(day)]));
   const first = ranges.get(days[0]);
@@ -103,6 +104,11 @@ export async function bookingCanAcceptRequests() {
   return jobberHasConnection();
 }
 
+export async function isCurrentMorningAvailable(date,{readOps=readOpsBookingAvailability,readJobber=scheduledMornings}={}) {
+  const [open,occupied]=await Promise.all([readOps([date]),readJobber([date])]);
+  return open.has(date)&&!occupied.has(date);
+}
+
 export default async (request) => {
   if (request.method !== 'GET') return json({ message: 'Method not allowed.' }, 405, { Allow: 'GET' });
   try {
@@ -119,10 +125,10 @@ export default async (request) => {
       const dateString = date.toISOString().slice(0, 10);
       if (isBookableDate(dateString)) candidateDays.push(dateString);
     }
-    const occupied = await scheduledMornings(candidateDays);
+    const [occupied, opsOpen] = await Promise.all([scheduledMornings(candidateDays), readOpsBookingAvailability(candidateDays)]);
     const days = [];
     for (const dateString of candidateDays) {
-      if (occupied.has(dateString)) continue;
+      if (occupied.has(dateString) || !opsOpen.has(dateString)) continue;
       const availableWindows = [];
       for (const window of BOOKING_CONFIG.scheduling.windows) {
         if (await slotIsAvailable(dateString, window.id)) availableWindows.push(window);

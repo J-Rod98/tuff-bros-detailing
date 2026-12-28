@@ -13,7 +13,7 @@ import {
   getVehicle,
   money
 } from '../../booking-config.js';
-import { bookingCanAcceptRequests, isBookableDate, slotKey } from './booking-availability.mjs';
+import { bookingCanAcceptRequests, isBookableDate, slotKey, isCurrentMorningAvailable } from './booking-availability.mjs';
 import { addBookingNote, createJobberBookingRequest, findOrCreateBookingClient } from './lib/jobber-bookings.mjs';
 import { bookingStore, json, randomToken, takeRateLimit, validPhotoType, verifyBookingSession } from './lib/booking-security.mjs';
 
@@ -272,6 +272,13 @@ export default async (request) => {
   }
 
   try {
+    // Check both authoritative calendars again after winning the temporary
+    // hold, before any customer or Jobber request is created.
+    if (!await isCurrentMorningAvailable(record.date)) {
+      await submissions.setJSON(session.sessionId, { ...record, stage: 'slot-unavailable' });
+      await releaseSlot({date:record.date,window:record.window,requestId:record.requestId});
+      return json({message:'That morning is no longer available. Please choose another date.'},409);
+    }
     const client = await findOrCreateBookingClient(payload);
     const jobberRequest = await createJobberBookingRequest({
       clientId: client.id,

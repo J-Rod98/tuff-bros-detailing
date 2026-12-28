@@ -136,3 +136,17 @@ export async function tickWebsiteFirstText({fetcher=fetch,readSettings=settings,
  try{const relayResult=await (relay||(await import('./owner-push-queue.mjs')).relayFacebookAlerts)(events=>signed('/api/twilio-messaging/owner-push-facebook',events));facebookHealthy=relayResult.healthy===true;}catch{console.error('Facebook owner alert queue not verified.');}
  return signed('/api/twilio-messaging/first-quote-tick',{facebookHealthy});
 }
+
+// Availability is a signed, read-only intersection with Ops. Fail closed
+// when the response is absent, incomplete or malformed; no private data is returned.
+export async function readOpsBookingAvailability(dates,{fetcher=fetch,readSettings=settings,now=Date.now}={}){
+ const c=await readSettings();
+ if(!c?.serviceToken||!c.hmacKey)throw Error('Ops calendar connection unavailable.');
+ const path='/api/website/booking-availability',body=JSON.stringify({dates}),timestamp=String(now());
+ const signature=crypto.createHmac('sha256',c.hmacKey).update(['POST',path,timestamp,body].join('\n')).digest('hex');
+ const r=await fetcher(OS+path,{method:'POST',headers:{'Content-Type':'application/json','OAI-Sites-Authorization':'Bearer '+c.serviceToken,'X-Website-Timestamp':timestamp,'X-Website-Signature':signature},body,redirect:'error',signal:AbortSignal.timeout(8000)});
+ if(!r.ok)throw Error('Ops calendar unavailable.');
+ const value=await r.json();
+ if(value?.timezone!=='America/Chicago'||!Array.isArray(value.days)||value.days.length!==dates.length||new Set(value.days.map(d=>d.date)).size!==dates.length||value.days.some(d=>!dates.includes(d.date)||typeof d.morningAvailable!=='boolean'))throw Error('Incomplete Ops calendar response.');
+ return new Set(value.days.filter(d=>d.morningAvailable).map(d=>d.date));
+}

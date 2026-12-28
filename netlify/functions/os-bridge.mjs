@@ -1,3 +1,4 @@
+import {readCalendarHolds} from './lib/calendar-holds.mjs';
 import {deliveryBridge,acknowledge} from './lib/os-delivery.mjs';
 import {appointmentBridge} from './lib/appointment-portal.mjs';
 import {facebookBridge} from './lib/facebook.mjs';
@@ -9,6 +10,7 @@ export default async request=>{if(!await authorized(request))return json({error:
  if(request.method==='GET'){const delivery=await deliveryBridge(request);if(delivery)return delivery;const facebook=await facebookBridge(request);if(facebook)return facebook;const receptionist=await receptionistBridge(request);if(receptionist)return receptionist;const response=await quoteBridge(request);if(response)return response;const page=await store().list({paginate:true});const events=[];for await(const entry of page){for(const blob of entry.blobs){const event=await store().get(blob.key,{type:'json'});if(event)events.push(event);if(events.length===100)break;}if(events.length===100)break;}return json({events});}
  if(request.method!=='POST')return json({error:'Method not allowed.'},405);
  const raw=await request.text();if(raw.length>((/\/(?:quotes(?:\/context)?|appointments|receptionist\/config)$/.test(path))?250000:12000))return json({error:'Too large.'},413);let v;try{v=JSON.parse(raw);}catch{return json({error:'Invalid JSON.'},400);}
+ if(path.endsWith('/calendar-holds'))return readCalendarHolds(v);
  const delivery=await deliveryBridge(request,v);if(delivery)return delivery;
  const appointmentResponse=await appointmentBridge(request,v);if(appointmentResponse)return appointmentResponse;
  const facebook=await facebookBridge(request,v);if(facebook)return facebook;

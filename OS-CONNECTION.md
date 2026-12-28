@@ -43,3 +43,6 @@ utm_source={{site_source_name}}&utm_medium=paid_social&utm_campaign={{campaign.n
 ```
 
 The OS uses the campaign ID to match spend to inquiries, jobs, and payments. If a customer is arranging a second visit for the same vehicle and service, the homepage and Build Your Detail forms offer a **separate visit** checkbox. The OS update must be in place before the website starts sending that choice.
+
+## Calendar integration
+The public booking page still accepts only morning preferences (8 AM–noon Central), not confirmed appointments. Both availability and final request submission intersect the existing Jobber calendar with Ops' signed, live, boolean-only morning availability. Unavailable or incomplete Ops reads fail closed; the custom quote remains available. The existing signed bridge exposes active website hold dates only so Ops calendar blocks cannot knowingly overlap a pending morning hold. No customer information, reason or crew leaves Ops. A concurrent request remains pending and never becomes a confirmed booking without Ops' conflict-checked booking flow.
