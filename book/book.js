@@ -2,7 +2,7 @@
 // Nothing here books a confirmed time or takes payment; Tuff Bros confirms by text.
 import {
   SIZES, SERVICES, EXTRAS, LAST_CLEANED, CITIES, WINDOWS, FREQUENCIES, PHONE_SMS, PHONE_DISPLAY, POLICY, CLUB_RULE, clubSchedule, clubPrice,
-  getSize, getService, pricesFor, extraFits, estimate, money, requestDays, isoDate, validPhone, buildRequest
+  getSize, getService, extraFits, estimate, money, requestDays, isoDate, validPhone, buildRequest
 } from './pricing.js';
 
 const ENDPOINT = '/.netlify/functions/os-event';
@@ -46,15 +46,15 @@ function renderSizes() {
 
 function priceText(service) {
   const size = getSize(state.size);
-  const prices = pricesFor(service, state.returning);
-  if (!size) return 'from ' + money(prices.car);
+  if (!size) return 'from ' + money(service.prices.car);
   if (size.custom) return 'Custom quote';
-  return money(prices[size.id]);
+  return money(service.prices[size.id]);
 }
 
 function renderServices() {
   const box = $('#bydServices');
-  box.replaceChildren(...SERVICES.map((service) => el('label', { class: 'byd-option' + (service.maintenance ? ' is-maint' : '') },
+  const list = SERVICES.filter((s) => !s.maintenance || state.returning);
+  box.replaceChildren(...list.map((service) => el('label', { class: 'byd-option' + (service.maintenance ? ' is-maint' : '') },
     el('input', { type: 'radio', name: 'service', value: service.id, class: 'byd-radio', checked: state.service === service.id }),
     el('span', { class: 'byd-option-card' },
       el('span', { class: 'byd-option-head' },
@@ -62,7 +62,7 @@ function renderServices() {
         el('span', { class: 'byd-price', text: priceText(service) })),
       el('span', { class: 'byd-option-body', text: service.blurb }),
       service.popular ? el('span', { class: 'byd-tag', text: 'Most popular' }) : null,
-      service.maintenance ? el('span', { class: 'byd-tag byd-tag-muted', text: state.returning ? 'Returning customer price' : 'One-time price' }) : null,
+      service.maintenance ? el('span', { class: 'byd-tag byd-tag-muted', text: 'Returning customers' }) : null,
       el('span', { class: 'byd-includes' },
         el('span', { class: 'byd-includes-title', text: 'What\u2019s included' }),
         el('span', { class: 'byd-includes-list' }, ...service.includes.map((item) => el('span', { text: item }))),
@@ -126,10 +126,7 @@ function renderClubNote(est) {
   const price = clubPrice(state.frequency, state.size);
   note.hidden = !schedule;
   if (!schedule) return;
-  if (!state.returning && state.service === 'basic-in-out') {
-    note.replaceChildren(el('strong', { text: 'Ask about Tuff Club. ' }),
-      'Club prices start after a Full Detail or Deep Interior Clean with us. ', el('a', { href: '/tuff-club/', target: '_blank', text: 'See Tuff Club' }));
-  } else if (est.club) {
+  if (est.club) {
     note.replaceChildren(el('strong', { text: 'Tuff Club price: ' + money(est.base) + ' a visit' }),
       ' (regular ' + money(est.regular) + '). Stay on schedule to keep it. No minimum, and you pay after each visit. ', el('a', { href: '/tuff-club/', target: '_blank', text: 'How Tuff Club works' }));
   } else if (price !== null) {
@@ -331,6 +328,8 @@ form.addEventListener('change', (event) => {
   if (t.id === 'bydAgree') { state.agree = t.checked; return; }
   if (t.id === 'bydReturning') {
     state.returning = t.checked;
+    const svc = getService(state.service);
+    if (svc && svc.maintenance && !state.returning) state.service = '';
     renderServices();
     renderSummary();
     return;
@@ -373,7 +372,7 @@ form.querySelectorAll('.byd-progress button').forEach((button) => {
   const params = new URLSearchParams(location.search);
   const size = params.get('size');
   const service = params.get('service');
-  if (params.get('returning') === '1') {
+  if (params.get('returning') === '1' || (getService(service) && getService(service).maintenance)) {
     state.returning = true;
     $('#bydReturning').checked = true;
   }
