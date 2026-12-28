@@ -125,7 +125,13 @@ export default async (request) => {
       const dateString = date.toISOString().slice(0, 10);
       if (isBookableDate(dateString)) candidateDays.push(dateString);
     }
-    const [occupied, opsOpen] = await Promise.all([scheduledMornings(candidateDays), readOpsBookingAvailability(candidateDays)]);
+    const [jobberCheck,opsCheck]=await Promise.allSettled([scheduledMornings(candidateDays),readOpsBookingAvailability(candidateDays)]);
+    if(jobberCheck.status==='rejected'||opsCheck.status==='rejected'){
+      // Bounded non-sensitive health signals for diagnosing the source.
+      // Do not reveal provider errors, customer information, or raw responses.
+      return json({ready:false,calendarIntegration:'ops-jobber-v1',calendarChecks:{jobber:jobberCheck.status==='fulfilled'?'ok':'unavailable',ops:opsCheck.status==='fulfilled'?'ok':'unavailable'},message:'Online appointment requests are temporarily unavailable. Please use the custom quote form or call Tuff Bros.'},503);
+    }
+    const occupied=jobberCheck.value,opsOpen=opsCheck.value;
     const days = [];
     for (const dateString of candidateDays) {
       if (occupied.has(dateString) || !opsOpen.has(dateString)) continue;
@@ -135,7 +141,7 @@ export default async (request) => {
       }
       if (availableWindows.length) days.push({ date: dateString, availableWindows });
     }
-    return json({ ready: true, days });
+    return json({ ready: true, calendarIntegration:'ops-jobber-v1', days });
   } catch (error) {
     console.error('booking-availability failed', error);
     return json({ ready: false, message: 'Online appointment requests are temporarily unavailable. Please use the custom quote form or call Tuff Bros.' }, 503);
