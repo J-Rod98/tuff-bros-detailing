@@ -20,8 +20,6 @@ export const SIZES = [
   { id: 'oversized', label: 'Oversized', hint: 'Vans, lifted or dually trucks', examples: 'Custom quote from photos', img: '/book/img/size-oversized.webp', custom: true }
 ];
 
-// once: the one-time price for the three basic services. Returning customers, whose
-// vehicle already had a Full Detail or Deep Interior Clean, pay the lower `prices`.
 export const SERVICES = [
   { id: 'full-detail', name: 'Full Detail', prices: { car: 300, suv: 350, xl: 400 }, popular: true, interior: true, exterior: true, stains: true,
     includes: ['Seats and upholstery cleaned and conditioned', 'Carpets and floor mats deep cleaned', 'Dash, console and door panels detailed and dressed', 'Cupholders, vents, seams and crevices', 'Interior glass, streak-free', 'Careful hand wash and dry', 'Spray wax for shine and protection', 'Wheels, tires and trim detailed and dressed'],
@@ -34,15 +32,15 @@ export const SERVICES = [
     includes: ['Hand wash', 'Wheels and tires', 'Iron decontamination as needed', 'Clay bar treatment', 'Paint sealant', 'Tire dressing', 'Exterior glass'],
     excludes: 'Exterior only. Polishing, paint correction and ceramic coating are separate.',
     blurb: 'Hand wash, clay and paint sealant for smooth, protected paint. Exterior only.' },
-  { id: 'basic-in-out', name: 'Basic In & Out', prices: { car: 150, suv: 180, xl: 230 }, once: { car: 225, suv: 255, xl: 305 }, maintenance: true, interior: true, exterior: true,
+  { id: 'basic-in-out', name: 'Basic In & Out', prices: { car: 150, suv: 180, xl: 230 }, maintenance: true, interior: true, exterior: true,
     includes: ['Interior vacuum and wipe-down', 'Cupholders and interior glass', 'Hand wash, wheels and tires', 'Tire dressing and exterior glass', 'Spray wax'],
     excludes: 'No shampooing, extraction or stain treatment.',
-    blurb: 'A light wash, vacuum and wipe-down, inside and out.' },
-  { id: 'quick-interior', name: 'Quick Interior Clean', prices: { car: 80, suv: 100, xl: 150 }, once: { car: 125, suv: 145, xl: 195 }, maintenance: true, interior: true,
+    blurb: 'Maintenance wash, vacuum and wipe-down.' },
+  { id: 'quick-interior', name: 'Quick Interior Clean', prices: { car: 80, suv: 100, xl: 150 }, maintenance: true, interior: true,
     includes: ['Vacuum', 'Wipe-down', 'Cupholders', 'Interior glass'],
     excludes: 'No shampooing, extraction or stain treatment. Heavy pet hair and sand are extra.',
     blurb: 'Vacuum, wipe-down, cupholders and glass.' },
-  { id: 'basic-wash-wax', name: 'Basic Wash & Wax', prices: { car: 75, suv: 95, xl: 145 }, once: { car: 125, suv: 145, xl: 195 }, maintenance: true, exterior: true,
+  { id: 'basic-wash-wax', name: 'Basic Wash & Wax', prices: { car: 75, suv: 95, xl: 145 }, maintenance: true, exterior: true,
     includes: ['Hand wash', 'Wheels and tires', 'Tire dressing', 'Exterior glass', 'Spray wax'],
     excludes: 'Traditional paste wax is an extra.',
     blurb: 'Hand wash, wheels, tires and spray wax.' }
@@ -108,9 +106,6 @@ export const getSize = (id) => SIZES.find((s) => s.id === id) || null;
 export const getService = (id) => SERVICES.find((s) => s.id === id) || null;
 export const getExtra = (id) => EXTRAS.find((e) => e.id === id) || null;
 
-// Price list for this customer: one-time prices apply to basic services on a first visit.
-export const pricesFor = (service, returning) => (service.once && !returning ? service.once : service.prices);
-
 export function extraFits(extra, service) {
   if (!extra || !service) return false;
   if (extra.needs === 'any') return true;
@@ -122,15 +117,15 @@ export function extrasFor(service) {
 }
 
 // Returns {base, regular, club, extras:[{id,label,price}], total, custom, afterPhotos}.
-// club: Basic In & Out on a Tuff Club schedule, for a returning customer, so base is the club price.
+// club: Basic In & Out on a Tuff Club schedule, so base is the club price.
 // custom: the vehicle size has no set price. afterPhotos: something is priced after photos.
-export function estimate({ size, service, extras = [], frequency = '', returning = false }) {
+export function estimate({ size, service, extras = [], frequency = '' }) {
   const sizeInfo = getSize(size);
   const serviceInfo = getService(service);
   const chosen = extras.map(getExtra).filter((extra) => extraFits(extra, serviceInfo));
   const custom = !!(sizeInfo && sizeInfo.custom);
-  const regular = serviceInfo && sizeInfo && !custom ? pricesFor(serviceInfo, returning)[sizeInfo.id] : null;
-  const club = returning && serviceInfo && serviceInfo.id === CLUB.service ? clubPrice(frequency, size) : null;
+  const regular = serviceInfo && sizeInfo && !custom ? serviceInfo.prices[sizeInfo.id] : null;
+  const club = serviceInfo && serviceInfo.id === CLUB.service ? clubPrice(frequency, size) : null;
   const base = club !== null ? club : regular;
   const lines = chosen.map((extra) => ({ id: extra.id, label: extra.label, price: extra.price }));
   const afterPhotos = lines.some((line) => line.price === null);
@@ -175,7 +170,7 @@ export function buildRequest(state) {
     : 'none';
   const lines = [
     'Online request from Build Your Detail. Needs confirmation by text.',
-    'Service: ' + service.name + ' · ' + size.label + (service.maintenance ? (state.returning ? ' (returning customer)' : ' (one-time price, new customer)') : ''),
+    'Service: ' + service.name + ' · ' + size.label + (service.maintenance ? ' (returning customer)' : ''),
     'Estimate shown: ' + price,
     'Extras: ' + extraText,
     'Last detailed: ' + (label(LAST_CLEANED, state.lastCleaned) || 'not answered'),
