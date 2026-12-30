@@ -32,140 +32,106 @@
 <script src="/consent.js?v=3" data-meta="yes"></script>
 
 <link rel="stylesheet" href="styles.css?v=23-packages">
-<!-- HOLIDAY LOOK (homepage only). To turn it off, delete from here to END HOLIDAY LOOK. For another holiday, change the greeting and the colors in the first rule. -->
-<style id="holiday-look">
-:root { --holiday-greeting: "Happy New Year from Tuff Bros"; --holiday: #e8c15a; --holiday-deep: #b98a22; --holiday-bar: 34px; }
-body::before {
+<!-- HOLIDAY LOOKS (homepage only). Each look turns itself on and off by the dates in CALENDAR below. To change a date, edit it there. To turn all looks off, delete from here to END HOLIDAY LOOKS. The moving shows are in /holiday/ and load only on their dates. -->
+<style id="holiday-looks">
+html[data-holiday="newyear"] { --holiday-greeting: "Happy New Year from Tuff Bros"; --holiday: #e8c15a; --holiday-deep: #b98a22; --holiday-ink: #17130a; --holiday-icon-x: 135px; --holiday-fill: linear-gradient(90deg, var(--holiday-deep), var(--holiday) 30%, #f6e2a0 50%, var(--holiday) 70%, var(--holiday-deep)); --holiday-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%2317130a' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3.4 3.4M15.6 15.6 19 19M19 5l-3.4 3.4M8.4 15.6 5 19'/%3E%3C/svg%3E"); }
+html[data-holiday="valentine"] { --holiday-greeting: "Happy Valentine's Day from Tuff Bros"; --holiday: #ff7fa5; --holiday-deep: #d13468; --holiday-ink: #2b0413; --holiday-icon-x: 157px; --holiday-fill: linear-gradient(90deg, var(--holiday-deep), var(--holiday) 30%, #ffd3e0 50%, var(--holiday) 70%, var(--holiday-deep)); --holiday-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23a30f3c' d='M12 21C4 15 1.5 11 1.5 7.3A5.3 5.3 0 0 1 12 5.2a5.3 5.3 0 0 1 10.5 2.1C22.5 11 20 15 12 21z'/%3E%3C/svg%3E"); }
+html[data-holiday="pollen"] { --holiday-greeting: "Pollen season? We come to you"; --holiday: #b5d957; --holiday-deep: #5f9e3a; --holiday-ink: #11240a; --holiday-icon-x: 134px; --holiday-fill: linear-gradient(90deg, var(--holiday-deep), var(--holiday) 30%, #f4f3b0 50%, var(--holiday) 70%, var(--holiday-deep)); --holiday-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%231c5f8a' d='M12 2C8 8 5 11.6 5 15.2a7 7 0 0 0 14 0C19 11.6 16 8 12 2z'/%3E%3C/svg%3E"); }
+html[data-holiday="easter"] { --holiday-greeting: "Happy Easter from Tuff Bros"; --holiday: #ffc48f; --holiday-deep: #b18be0; --holiday-ink: #2a1636; --holiday-icon-x: 126px; --holiday-fill: linear-gradient(90deg, var(--holiday-deep), var(--holiday) 30%, #fff0cf 50%, var(--holiday) 70%, var(--holiday-deep)); --holiday-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%237a3fa8'%3E%3Ccircle cx='12' cy='5.5' r='4'/%3E%3Ccircle cx='18.2' cy='10' r='4'/%3E%3Ccircle cx='15.8' cy='17.3' r='4'/%3E%3Ccircle cx='8.2' cy='17.3' r='4'/%3E%3Ccircle cx='5.8' cy='10' r='4'/%3E%3Ccircle cx='12' cy='12' r='3.4' fill='%23fff0cf'/%3E%3C/svg%3E"); }
+html[data-holiday="toad"] { --holiday-greeting: "Happy Toad Suck Daze, Conway!"; --holiday: #8fce5a; --holiday-deep: #3f8a3a; --holiday-ink: #0f2409; --holiday-icon-x: 132px; --holiday-fill: linear-gradient(90deg, var(--holiday-deep), var(--holiday) 30%, #e4f5b4 50%, var(--holiday) 70%, var(--holiday-deep)); --holiday-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%232f6b2a'%3E%3Ccircle cx='6.5' cy='7' r='4'/%3E%3Ccircle cx='17.5' cy='7' r='4'/%3E%3Cellipse cx='12' cy='14' rx='10.5' ry='7.5'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Ccircle cx='6.5' cy='6.6' r='2.2'/%3E%3Ccircle cx='17.5' cy='6.6' r='2.2'/%3E%3C/g%3E%3Cpath d='M6 15q6 4 12 0' fill='none' stroke='%23e4f5b4' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E"); }
+html[data-holiday="mothers"] { --holiday-greeting: "Happy Mother's Day from Tuff Bros"; --holiday: #f7a1b6; --holiday-deep: #c4456d; --holiday-ink: #3a0a1e; --holiday-icon-x: 147px; --holiday-fill: linear-gradient(90deg, #e88aa6, #f9bccb 30%, #fff0f2 50%, #f9bccb 70%, #e88aa6); --holiday-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%23b03060'%3E%3Ccircle cx='12' cy='5.5' r='4'/%3E%3Ccircle cx='18.2' cy='10' r='4'/%3E%3Ccircle cx='15.8' cy='17.3' r='4'/%3E%3Ccircle cx='8.2' cy='17.3' r='4'/%3E%3Ccircle cx='5.8' cy='10' r='4'/%3E%3C/g%3E%3Ccircle cx='12' cy='12' r='3.6' fill='%23ffe3a3'/%3E%3C/svg%3E"); }
+html[data-holiday="memorial"] { --holiday-greeting: "Remembering our fallen heroes"; --holiday: #c9d6ee; --holiday-deep: #23406f; --holiday-ink: #ffffff; --holiday-icon-x: 136px; --holiday-fill: linear-gradient(90deg, #14284f, #213f78 50%, #14284f); --holiday-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='16' y='4' rx='1' fill='%23fff'/%3E%3Cpath d='M0 5.5h24M0 9h24M0 12.5h24M0 16h24M0 19.2h24' stroke='%23c8202f' stroke-width='1.7'/%3E%3Crect width='11' height='8.6' y='4' fill='%231d3a78'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='2.5' cy='6' r='.7'/%3E%3Ccircle cx='5.5' cy='6' r='.7'/%3E%3Ccircle cx='8.5' cy='6' r='.7'/%3E%3Ccircle cx='4' cy='8.3' r='.7'/%3E%3Ccircle cx='7' cy='8.3' r='.7'/%3E%3Ccircle cx='2.5' cy='10.6' r='.7'/%3E%3Ccircle cx='5.5' cy='10.6' r='.7'/%3E%3Ccircle cx='8.5' cy='10.6' r='.7'/%3E%3C/g%3E%3C/svg%3E"); }
+html[data-holiday="fathers"] { --holiday-greeting: "Happy Father's Day from Tuff Bros"; --holiday: #f5b02e; --holiday-deep: #b0740c; --holiday-ink: #1b1306; --holiday-icon-x: 145px; --holiday-fill: linear-gradient(90deg, #c9860f, #f5b02e 30%, #ffe0a0 50%, #f5b02e 70%, #c9860f); --holiday-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M21 6.5a5.5 5.5 0 0 1-7.4 5.2L7 18.3a2.4 2.4 0 0 1-3.4-3.4l6.6-6.6A5.5 5.5 0 0 1 17.3 2.9L14 6.2l.4 3 3 .4 3.3-3.3z' fill='%231b1306'/%3E%3C/svg%3E"); }
+html[data-holiday="july4"] { --holiday-greeting: "Happy 4th of July from Tuff Bros"; --holiday: #ff5a64; --holiday-deep: #2448a0; --holiday-ink: #ffffff; --holiday-icon-x: 143px; --holiday-fill: linear-gradient(90deg, #17357f, #2448a0 38%, #2448a0 62%, #17357f); --holiday-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ffffff'%3E%3Cpath d='M12 1.8 14.9 8.6l7.3.6-5.6 4.8 1.7 7.2L12 17.3l-6.3 3.9 1.7-7.2L1.8 9.2l7.3-.6z'/%3E%3C/svg%3E"); }
+html[data-holiday="football"] { --holiday-greeting: "Game day clean? We come to you"; --holiday: #ff5b6e; --holiday-deep: #b01028; --holiday-ink: #ffffff; --holiday-icon-x: 137px; --holiday-fill: linear-gradient(90deg, #8f0d22, #c4122f 30%, #d9233f 50%, #c4122f 70%, #8f0d22); --holiday-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 12C6 4.5 18 4.5 22 12 18 19.5 6 19.5 2 12z' fill='%237a3f1b' stroke='%23fff' stroke-width='1'/%3E%3Cpath d='M8 12h8M9.5 10v4M12 10v4M14.5 10v4' stroke='%23fff' stroke-width='1.3'/%3E%3C/svg%3E"); }
+html[data-holiday="fall"] { --holiday-greeting: "Happy fall from Tuff Bros"; --holiday: #f2953a; --holiday-deep: #b5511a; --holiday-ink: #2c1003; --holiday-icon-x: 117px; --holiday-fill: linear-gradient(90deg, #d5701f, #f2a044 30%, #ffdc9c 50%, #f2a044 70%, #d5701f); --holiday-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.5l2 4.6 3-1.5-.6 4.5 6-1-2 3.6 1.8 1.6-6 2.6.8 2.9-4.6-1.2-.4 5h-.8l-.4-5-4.6 1.2.8-2.9-6-2.6 1.8-1.6-2-3.6 6 1L7 4.6l3 1.5z' fill='%237a2508'/%3E%3C/svg%3E"); }
+html[data-holiday="fair"] { --holiday-greeting: "State Fair time in Little Rock!"; --holiday: #ffd34d; --holiday-deep: #8a3aa8; --holiday-ink: #ffffff; --holiday-icon-x: 131px; --holiday-fill: linear-gradient(90deg, #5a1f7a, #8a2f86 30%, #b03c78 50%, #8a2f86 70%, #5a1f7a); --holiday-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%23fff' stroke-width='1.5'%3E%3Ccircle cx='12' cy='11' r='8'/%3E%3Cpath d='M12 3v16M4 11h16M6.3 5.3l11.4 11.4M17.7 5.3 6.3 16.7M12 11 8 23M12 11l4 12'/%3E%3C/g%3E%3Cg fill='%23ffd34d'%3E%3Ccircle cx='12' cy='3' r='2'/%3E%3Ccircle cx='20' cy='11' r='2'/%3E%3Ccircle cx='12' cy='19' r='2'/%3E%3Ccircle cx='4' cy='11' r='2'/%3E%3C/g%3E%3C/svg%3E"); }
+html[data-holiday="veterans"] { --holiday-greeting: "Thank you, veterans"; --holiday: #c9d6ee; --holiday-deep: #8f1d2c; --holiday-ink: #ffffff; --holiday-icon-x: 97px; --holiday-fill: linear-gradient(90deg, #6e1420, #14284f 30%, #213f78 50%, #14284f 70%, #6e1420); --holiday-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='16' y='4' rx='1' fill='%23fff'/%3E%3Cpath d='M0 5.5h24M0 9h24M0 12.5h24M0 16h24M0 19.2h24' stroke='%23c8202f' stroke-width='1.7'/%3E%3Crect width='11' height='8.6' y='4' fill='%231d3a78'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='2.5' cy='6' r='.7'/%3E%3Ccircle cx='5.5' cy='6' r='.7'/%3E%3Ccircle cx='8.5' cy='6' r='.7'/%3E%3Ccircle cx='4' cy='8.3' r='.7'/%3E%3Ccircle cx='7' cy='8.3' r='.7'/%3E%3Ccircle cx='2.5' cy='10.6' r='.7'/%3E%3Ccircle cx='5.5' cy='10.6' r='.7'/%3E%3Ccircle cx='8.5' cy='10.6' r='.7'/%3E%3C/g%3E%3C/svg%3E"); }
+html[data-holiday="thanksgiving"] { --holiday-greeting: "Happy Thanksgiving from Tuff Bros"; --holiday: #e9a04a; --holiday-deep: #9a4a16; --holiday-ink: #2a1004; --holiday-icon-x: 149px; --holiday-fill: linear-gradient(90deg, #b9601f, #e39a45 30%, #f8dda6 50%, #e39a45 70%, #b9601f); --holiday-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.5l2 4.6 3-1.5-.6 4.5 6-1-2 3.6 1.8 1.6-6 2.6.8 2.9-4.6-1.2-.4 5h-.8l-.4-5-4.6 1.2.8-2.9-6-2.6 1.8-1.6-2-3.6 6 1L7 4.6l3 1.5z' fill='%237a2508'/%3E%3C/svg%3E"); }
+html[data-holiday="christmas"] { --holiday-greeting: "Merry Christmas from Tuff Bros"; --holiday: #ff5a5a; --holiday-deep: #17693a; --holiday-ink: #ffffff; --holiday-icon-x: 138px; --holiday-fill: linear-gradient(90deg, #0f4a29, #1a7a44 30%, #2a9458 50%, #1a7a44 70%, #0f4a29); --holiday-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1 17 8h-3l4.5 6H15l5 6H4l5-6H5.5L10 8H7z' fill='%23fff'/%3E%3Cpath d='M10.5 20h3v3h-3z' fill='%23e9d3a8'/%3E%3C/svg%3E"); }
+html[data-holiday] { --holiday-bar: 34px; }
+html[data-holiday] body::before {
   content: var(--holiday-greeting);
   display: block; height: var(--holiday-bar); overflow: hidden;
-  font: 600 1.02rem/34px var(--font-head); letter-spacing: 1.2px; text-align: center; text-transform: uppercase; white-space: nowrap; color: #17130a;
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%2317130a' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3.4 3.4M15.6 15.6 19 19M19 5l-3.4 3.4M8.4 15.6 5 19'/%3E%3C/svg%3E") calc(50% - 142px) 50% / 18px 18px no-repeat,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%2317130a' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3.4 3.4M15.6 15.6 19 19M19 5l-3.4 3.4M8.4 15.6 5 19'/%3E%3C/svg%3E") calc(50% + 142px) 50% / 18px 18px no-repeat,
-    linear-gradient(90deg, var(--holiday-deep), var(--holiday) 30%, #f6e2a0 50%, var(--holiday) 70%, var(--holiday-deep));
+  font: 600 1rem/34px var(--font-head); letter-spacing: 1px; text-align: center; text-transform: uppercase; white-space: nowrap; color: var(--holiday-ink);
+  background: var(--holiday-icon) calc(50% - var(--holiday-icon-x)) 50% / 18px 18px no-repeat, var(--holiday-icon) calc(50% + var(--holiday-icon-x)) 50% / 18px 18px no-repeat, var(--holiday-fill);
 }
-.site-header { box-shadow: inset 0 3px 0 var(--holiday); }
-.site-header.scrolled { box-shadow: inset 0 3px 0 var(--holiday), 0 8px 24px rgba(0,0,0,.6); }
-.hero { padding-top: calc(78px - var(--holiday-bar)); } /* gives back the bar's height, so nothing below moves */
-.hero h1::after { background: var(--holiday); box-shadow: 0 0 18px rgba(232,193,90,.5); }
-.hero .hero-trust .stars { color: var(--holiday); }
-.hero-media::before { background: linear-gradient(150deg, var(--holiday), transparent 55%); }
-.hero-badge { border-left-color: var(--holiday); }
-.hero-badge .stars { color: var(--holiday-deep); }
-.section-eyebrow::before, .section-eyebrow::after { background: var(--holiday); }
-body::after { /* light sweeping across the gold bar, three times */
+html[data-holiday] .site-header { box-shadow: inset 0 3px 0 var(--holiday); }
+html[data-holiday] .site-header.scrolled { box-shadow: inset 0 3px 0 var(--holiday), 0 8px 24px rgba(0,0,0,.6); }
+html[data-holiday] .hero { padding-top: calc(78px - var(--holiday-bar)); } /* gives back the bar's height, so nothing below moves */
+html[data-holiday] .hero h1::after { background: var(--holiday); box-shadow: 0 0 18px var(--holiday-deep); }
+html[data-holiday] .hero .hero-trust .stars { color: var(--holiday); }
+html[data-holiday] .hero-media::before { background: linear-gradient(150deg, var(--holiday), transparent 55%); }
+html[data-holiday] .hero-badge { border-left-color: var(--holiday); }
+html[data-holiday] .hero-badge .stars { color: var(--holiday-deep); }
+html[data-holiday] .section-eyebrow::before, html[data-holiday] .section-eyebrow::after { background: var(--holiday); }
+html[data-holiday] .hero-copy { position: relative; z-index: 2; } /* keeps the words and buttons in front of the show */
+html[data-holiday] .hero-badge { z-index: 2; }
+html[data-holiday]:not([data-holiday-still]) body::after { /* light sweeping across the bar, three times */
   content: ""; position: absolute; top: 0; left: 0; width: 100%; height: var(--holiday-bar); pointer-events: none;
-  background: linear-gradient(105deg, transparent 42%, rgba(255,255,255,.75) 50%, transparent 58%) 130% 0 / 250% 100% no-repeat;
+  background: linear-gradient(105deg, transparent 42%, rgba(255,255,255,.55) 50%, transparent 58%) 130% 0 / 250% 100% no-repeat;
   animation: holiday-shine 3s ease-in-out 1s 3;
 }
 @keyframes holiday-shine { from { background-position: 130% 0; } to { background-position: -30% 0; } }
-.hero-copy { position: relative; z-index: 2; } /* keeps the words and buttons in front of the fireworks */
-.hero-badge { z-index: 2; }
-@media (prefers-reduced-motion: reduce) { body::after { animation: none; content: none; } }
-@media (max-width: 860px) { .hero { padding-top: calc(48px - var(--holiday-bar) + 6px); } }
+html[data-holiday="toad"]:not([data-holiday-still]) body::after { /* one little toad hopping across the bar, twice */
+  content: ""; position: absolute; top: 0; left: 0; width: 100%; height: var(--holiday-bar); pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 22'%3E%3Cg fill='%232f6b2a'%3E%3Cellipse cx='13' cy='12' rx='11' ry='7' transform='rotate(-14 13 12)'/%3E%3Cellipse cx='21' cy='9' rx='6.5' ry='5'/%3E%3Ccircle cx='21' cy='4.5' r='3'/%3E%3Cpath d='M3 20h9l-3-5zM19 14l3 6h4l-3-6z'/%3E%3C/g%3E%3Ccircle cx='21.5' cy='4.4' r='1.6' fill='%23ffd84a'/%3E%3C/svg%3E") -40px 12px / 27px 20px no-repeat;
+  animation: holiday-toad-x 9s linear 1s 2, holiday-toad-y .32s ease-out 1s 56 alternate;
+}
+@keyframes holiday-toad-x { from { background-position-x: -40px; } to { background-position-x: calc(100% + 40px); } }
+@keyframes holiday-toad-y { from { background-position-y: 13px; } to { background-position-y: 0; } }
+html[data-holiday="valentine"] .gift-banner { background: linear-gradient(90deg, rgba(209,52,104,.16), rgba(255,127,165,.24), rgba(209,52,104,.16)); border-color: rgba(255,127,165,.45); }
+html[data-holiday="valentine"] .gift-banner p::before { content: ""; display: inline-block; width: 16px; height: 16px; margin-right: 8px; vertical-align: -2px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ff7fa5' d='M12 21C4 15 1.5 11 1.5 7.3A5.3 5.3 0 0 1 12 5.2a5.3 5.3 0 0 1 10.5 2.1C22.5 11 20 15 12 21z'/%3E%3C/svg%3E") center / contain no-repeat; }
+@media (prefers-reduced-motion: reduce) { html[data-holiday]:not([data-holiday-still]) body::after { animation: none; content: none; } }
+@media (max-width: 370px) { html[data-holiday] body::before { font-size: .92rem; letter-spacing: .4px; background-position: 6px 50%, calc(100% - 6px) 50%, 0 0; } }
+@media (max-width: 860px) { html[data-holiday] .hero { padding-top: calc(48px - var(--holiday-bar) + 6px); } }
 </style>
 <script>
-/* New Year show: plays once for about 15 seconds on phones and 22 on computers once the page has loaded and the cookie box is closed, then removes itself. Skipped for visitors who ask for less motion. */
 (function () {
-  function play() {
-    var hero = document.querySelector('.hero'), pic = document.querySelector('.hero-media img');
-    if (!hero || document.querySelector('.holiday-fx') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
-    var c = document.createElement('canvas'), x = c.getContext('2d');
-    if (!x) return;
-    c.className = 'holiday-fx'; c.setAttribute('aria-hidden', 'true');
-    c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none';
-    hero.appendChild(c);
-    var W, H, V, phone, box, END = 22, t = 0, last = 0, next = .2, wordAt = 3, seen = true;
-    var gold = ['#ffe9a8', '#e8c15a', '#ffd34d', '#ff5a5f', '#ffffff'], bits = [], rockets = [], floats = [];
-    var R = function (a, b) { return a + Math.random() * (b - a); }, pick = function (a) { return a[Math.random() * a.length | 0]; };
-    function size() {
-      var d = Math.min(window.devicePixelRatio || 1, 1.5);
-      W = hero.clientWidth; H = hero.clientHeight; V = Math.min(H, window.innerHeight); phone = W <= 860;
-      c.width = W * d; c.height = H * d; x.setTransform(d, 0, 0, d, 0, 0);
-      var h = hero.getBoundingClientRect(), p = pic && pic.getBoundingClientRect();
-      box = p && { x: p.left - h.left, y: p.top - h.top, w: p.width, h: p.height };
+  var CALENDAR = [ /* first day, last day (both included, Little Rock time), look */
+    ['2026-12-29', '2027-01-03', 'newyear'],
+    ['2027-02-08', '2027-02-14', 'valentine'],
+    ['2027-03-15', '2027-03-21', 'pollen'],
+    ['2027-03-22', '2027-03-28', 'easter'],
+    ['2027-03-29', '2027-04-25', 'pollen'],
+    ['2027-04-26', '2027-05-02', 'toad'],
+    ['2027-05-03', '2027-05-09', 'mothers'],
+    ['2027-05-28', '2027-05-31', 'memorial'],
+    ['2027-06-14', '2027-06-20', 'fathers'],
+    ['2027-06-28', '2027-07-05', 'july4'],
+    ['2027-08-23', '2027-10-03', 'football'],
+    ['2027-10-04', '2027-10-10', 'fall'],
+    ['2027-10-11', '2027-10-24', 'fair'],
+    ['2027-10-25', '2027-11-07', 'fall'],
+    ['2027-11-08', '2027-11-11', 'veterans'],
+    ['2027-11-22', '2027-11-28', 'thanksgiving'],
+    ['2027-11-29', '2027-12-26', 'christmas'],
+    ['2027-12-27', '2028-01-03', 'newyear']
+  ];
+  var STILL = ['memorial', 'veterans'], html = document.documentElement, look = '', i;
+  try {
+    var p = {}, ask = (location.search.match(/[?&]look=(\w+)/) || [])[1]; /* ?look=christmas shows that look on any day */
+    new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date()).forEach(function (q) { p[q.type] = q.value; });
+    var today = p.year + '-' + p.month + '-' + p.day;
+    for (i = 0; i < CALENDAR.length; i++) {
+      if (ask ? CALENDAR[i][2] === ask : today >= CALENDAR[i][0] && today <= CALENDAR[i][1]) { look = CALENDAR[i][2]; break; }
     }
-    function rocket() {
-      var y = phone ? R(.08, .34) * V : R(.08, .4) * V, x0 = phone ? R(.12, .88) * W : R(.5, .96) * W;
-      rockets.push({ x: x0 + R(-30, 30), y: y + 230, tx: x0, ty: y, sy: y + 230, a: 0 });
-    }
-    function burst(px, py) {
-      var n = phone ? 60 : 90, s = phone ? R(120, 190) : R(170, 270), k = pick(gold), k2 = pick(gold), ring = Math.random() < .35;
-      for (var i = 0; i < n; i++) {
-        var a = i / n * 6.283 + R(-.05, .05), v = ring ? s : s * R(.35, 1);
-        bits.push({ x: px, y: py, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: R(1.1, 1.8), age: 0, c: i % 3 ? k : k2, g: 55 });
-      }
-    }
-    function word() { /* 2027, spelled out in sparks */
-      var o = document.createElement('canvas'), q = o.getContext('2d'), w = phone ? Math.min(W * .74, 380) : W * .3, h = w * .42;
-      o.width = w; o.height = h; q.font = '700 ' + (h * .98) + 'px "Barlow Condensed", Arial, sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillStyle = '#fff'; q.fillText('2027', w / 2, h / 2, w);
-      var d = q.getImageData(0, 0, o.width, o.height).data, st = phone ? 5 : 6, cx = phone ? W / 2 : W * .75, cy = phone && box ? box.y + box.h * .3 : V * .2;
-      for (var j = 0; j < o.height; j += st) for (var i = 0; i < o.width; i += st) if (d[(j * o.width + i) * 4 + 3] > 120)
-        bits.push({ x: cx, y: cy, tx: cx - w / 2 + i, ty: cy - h / 2 + j, life: R(4.2, 5), age: 0, c: pick(gold.slice(0, 2)), g: 0 });
-    }
-    function add(kind) {
-      var b = kind === 'balloon';
-      floats.push({ b: b, x: b ? (phone ? pick([R(.03, .12), R(.88, .97)]) : pick([R(.52, .53), R(.93, .98), R(.01, .05)])) * W : R(0, 1) * W, age: 0, y: b ? (phone && box ? box.y + box.h : V + 60) : -12, v: b ? R(50, 80) : R(45, 85), r: b ? (phone ? R(13, 18) : R(18, 26)) : R(3, 6), s: R(0, 6), c: pick(b ? ['#e8c15a', '#d21f26', '#c9982f'] : gold) });
-    }
-    function frame(now) {
-      if (!c.isConnected) return;
-      requestAnimationFrame(frame);
-      if (!seen || document.hidden) { last = 0; return; }
-      var d = last ? Math.min((now - last) / 1000, .05) : .016; last = now; t += d;
-      if (t > END + 3) { c.remove(); io && io.disconnect(); removeEventListener('resize', size); return; }
-      x.clearRect(0, 0, W, H);
-      if (phone && box) { /* dusk over the photo so the sparks show */
-        x.fillStyle = 'rgba(8,8,18,' + (.74 * Math.max(0, Math.min(1, t / .8, (END + 1.5 - t) / 1.5))) + ')';
-        x.beginPath(); x.roundRect ? x.roundRect(box.x, box.y, box.w, box.h, 18) : x.rect(box.x, box.y, box.w, box.h); x.fill();
-      }
-      if (t < END) {
-        if (t > next) { rocket(); if (Math.random() < .3) rocket(); next = t + R(.7, 1.3); if (next > wordAt - .5 && next < wordAt + 3) next = wordAt + 3; }
-        if (wordAt && t > wordAt && !play.done) { word(); play.done = 1; }
-        if (Math.random() < d * (phone ? 5 : 9)) add('confetti');
-        if (Math.random() < d * .45) add('balloon');
-      }
-      rockets = rockets.filter(function (r) {
-        r.a += d / .75; var e = 1 - Math.pow(1 - Math.min(r.a, 1), 2), py = r.y; r.y = r.sy + (r.ty - r.sy) * e; r.x += (r.tx - r.x) * d * 3;
-        x.strokeStyle = 'rgba(255,225,150,.8)'; x.lineWidth = 2; x.beginPath(); x.moveTo(r.x, r.y); x.lineTo(r.x, Math.max(py, r.y + 10)); x.stroke();
-        if (r.a >= 1) burst(r.tx, r.ty); return r.a < 1;
-      });
-      bits = bits.filter(function (p) {
-        p.age += d; var f = 1 - p.age / p.life; if (f <= 0) return false;
-        if (p.tx !== undefined && f > .25) { var m = 1 - Math.exp(-5 * d); p.x += (p.tx - p.x) * m; p.y += (p.ty - p.y) * m; p.vx = R(-12, 12); p.vy = 10; p.g = 90; }
-        else { var z = Math.exp(-1.7 * d); p.vx *= z; p.vy = p.vy * z + p.g * d; p.x += p.vx * d; p.y += p.vy * d; }
-        x.globalAlpha = Math.min(1, f * 1.8) * (p.tx !== undefined ? R(.7, 1) : 1); x.strokeStyle = p.c; x.lineWidth = p.tx !== undefined ? (phone ? 3.6 : 4) : 2.2; x.lineCap = 'round';
-        x.beginPath(); x.moveTo(p.x, p.y);
-        if (p.tx !== undefined && f > .25) x.lineTo(p.x + .1, p.y); else x.lineTo(p.x - p.vx * Math.min(.13, p.age * .6), p.y - p.vy * Math.min(.13, p.age * .6));
-        x.stroke(); if (p.tx === undefined) { x.globalAlpha *= .22; x.lineWidth = 7; x.stroke(); } return true;
-      });
-      var out = Math.max(0, Math.min(1, (END + 2.5 - t) / 2)); x.globalAlpha = out;
-      floats = floats.filter(function (p) {
-        p.s += d * (p.b ? 1.2 : 5); p.y += (p.b ? -1 : 1) * p.v * d; p.x += Math.sin(p.s) * (p.b ? 8 : 22) * d; x.fillStyle = p.c; p.age += d;
-        if (p.b) {
-          x.globalAlpha = out * Math.min(1, p.age);
-          x.strokeStyle = 'rgba(244,239,228,.5)'; x.lineWidth = 1; x.beginPath(); x.moveTo(p.x, p.y + p.r * 1.2); x.quadraticCurveTo(p.x + Math.sin(p.s) * 7, p.y + p.r * 2, p.x, p.y + p.r * 3); x.stroke();
-          x.beginPath(); x.ellipse(p.x, p.y, p.r, p.r * 1.22, 0, 0, 7); x.fill(); x.beginPath(); x.moveTo(p.x, p.y + p.r * 1.15); x.lineTo(p.x - 4, p.y + p.r * 1.42); x.lineTo(p.x + 4, p.y + p.r * 1.42); x.fill();
-          x.fillStyle = 'rgba(255,255,255,.4)'; x.beginPath(); x.ellipse(p.x - p.r * .35, p.y - p.r * .45, p.r * .17, p.r * .32, .5, 0, 7); x.fill();
-        } else { x.globalAlpha = out; x.save(); x.translate(p.x, p.y); x.rotate(p.s * .6); x.scale(1, Math.cos(p.s)); x.fillRect(-p.r, -p.r * .5, p.r * 2, p.r); x.restore(); }
-        return p.b ? p.y > -90 : p.y < V + 20;
-      });
-      x.globalAlpha = 1;
-    }
-    play.done = 0; size(); if (phone) END = 15; addEventListener('resize', size);
-    var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (e) { seen = e[e.length - 1].isIntersecting; }) : null;
-    if (io) io.observe(hero);
-    requestAnimationFrame(frame);
-  }
+  } catch (e) { return; }
+  if (!look) return;
+  html.setAttribute('data-holiday', look);
+  if (STILL.indexOf(look) > -1) { html.setAttribute('data-holiday-still', ''); return; }
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  function show() { var s = document.createElement('script'); s.src = '/holiday/' + look + '.js?v=1'; document.body.appendChild(s); }
   function begin() { /* waits until the cookie box is out of the way */
     var box = document.getElementById('tuff-consent');
-    if (!box || box.hidden || !window.MutationObserver) { play(); return; }
-    var mo = new MutationObserver(function () { if (box.hidden) { mo.disconnect(); setTimeout(play, 400); } });
+    if (!box || box.hidden || !window.MutationObserver) { show(); return; }
+    var mo = new MutationObserver(function () { if (box.hidden) { mo.disconnect(); setTimeout(show, 400); } });
     mo.observe(box, { attributes: true, attributeFilter: ['hidden'] });
   }
   addEventListener('load', function () { setTimeout(begin, 700); });
 })();
 </script>
-<!-- END HOLIDAY LOOK -->
+<!-- END HOLIDAY LOOKS -->
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
