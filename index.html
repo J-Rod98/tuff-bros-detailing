@@ -65,7 +65,7 @@ body::after { /* light sweeping across the gold bar, three times */
 @media (max-width: 860px) { .hero { padding-top: calc(48px - var(--holiday-bar) + 6px); } }
 </style>
 <script>
-/* New Year show: plays once for about 15 seconds on phones and 22 on computers after the page has loaded, then removes itself. Skipped for visitors who ask for less motion. */
+/* New Year show: plays once for about 15 seconds on phones and 22 on computers once the page has loaded and the cookie box is closed, then removes itself. Skipped for visitors who ask for less motion. */
 (function () {
   function play() {
     var hero = document.querySelector('.hero'), pic = document.querySelector('.hero-media img');
@@ -156,7 +156,13 @@ body::after { /* light sweeping across the gold bar, three times */
     if (io) io.observe(hero);
     requestAnimationFrame(frame);
   }
-  addEventListener('load', function () { setTimeout(play, 700); });
+  function begin() { /* waits until the cookie box is out of the way */
+    var box = document.getElementById('tuff-consent');
+    if (!box || box.hidden || !window.MutationObserver) { play(); return; }
+    var mo = new MutationObserver(function () { if (box.hidden) { mo.disconnect(); setTimeout(play, 400); } });
+    mo.observe(box, { attributes: true, attributeFilter: ['hidden'] });
+  }
+  addEventListener('load', function () { setTimeout(begin, 700); });
 })();
 </script>
 <!-- END HOLIDAY LOOK -->
