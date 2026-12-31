@@ -1538,6 +1538,10 @@ summary:focus-visible {
   border-radius: 2px;
   box-shadow: 0 0 16px rgba(210,31,38,.55);
 }
+/* Hero with a photo beside the text; stacks under the buttons on phones */
+.page-hero-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 480px); gap: 44px; align-items: center; }
+.page-hero-photo { display: block; width: 100%; height: auto; border-radius: var(--radius); border: 1px solid var(--line-2); box-shadow: var(--shadow-md); }
+@media (max-width: 860px) { .page-hero-split { grid-template-columns: minmax(0, 1fr); gap: 30px; } }
 .page-hero .lead {
   color: var(--on-dark-mut);
   font-size: 1.12rem;
